@@ -337,8 +337,8 @@ float PLL_ErrTotal=0;
 /////////////////////// Hardware Ctrl  /////////////////////////////
 ////////////////////////////////////////////////////////////////////
 // DI
-union DataBit_Type IOInput1Fpga, IOInput2Fpga;
-union DataBit_Type IOInput1, IOInput2;
+union DataBit_Type IOInput1Fpga, IOInput2Fpga, IOInput3Fpga, IOInput4Fpga;
+union DataBit_Type IOInput1, IOInput2, IOInput3, IOInput4;
 
 union DataBit_Type IOInput1En;
 union DataBit_Type IOInput1Logic;
@@ -347,6 +347,14 @@ union DataBit_Type IOInput1DisValue;
 union DataBit_Type IOInput2En;
 union DataBit_Type IOInput2Logic;
 union DataBit_Type IOInput2DisValue;
+
+union DataBit_Type IOInput3En;
+union DataBit_Type IOInput3Logic;
+union DataBit_Type IOInput3DisValue;
+
+union DataBit_Type IOInput4En;
+union DataBit_Type IOInput4Logic;
+union DataBit_Type IOInput4DisValue;
 // DO
 union DataBit_Type IOOutFpga1, IOOutFpga1Old;
 union DataBit_Type IOOutFpga2, IOOutFpga2Old;
@@ -589,11 +597,13 @@ int CtrlCnt_IORemSingEndFeed=0;
 int CtrlCnt_IORemParaStartFeed=0;
 int CtrlCnt_IORemParaEndFeed=0;
 int CtrlCnt_IORemDgssStartFeed=0;
+int CtrlCnt_IORemDgss2StartFeed=0;
 int CtrlCnt_IORemDgssEndFeed=0;
 
 u16 CtrlCnt_IOSingCtrl=0;
 u16 CtrlCnt_IOParaCtrl=0;
 u16 CtrlCnt_IODgssCtrl=0;
+u16 CtrlCnt_IODgss2Ctrl=0;
 u16 CtrlCnt_IORemSingStartCtrl=0;
 u16 CtrlCnt_IORemSingEndCtrl=0;
 u16 CtrlCnt_IORemParaStartCtrl=0;
@@ -601,10 +611,11 @@ u16 CtrlCnt_IORemParaEndCtrl=0;
 u16 CtrlCnt_IORemDgssStartCtrl=0;
 u16 CtrlCnt_IORemDgssEndCtrl=0;
 // Flag
+int Flag_IORstRef=0;
 int Flag_IOSingCtrl=0;
 int Flag_IOParaCtrl=0;
 int Flag_IODgssCtrl=0;
-int Flag_IORstRef=0;
+int Flag_IODgss2Ctrl=0;
 
 int FlagRem_Combine=0;
 int FlagRem_Split=0;
@@ -614,7 +625,7 @@ int FlagRem_SingOff=0;
 int FlagRem_ParaOn=0;
 int FlagRem_ParaOff=0;
 int FlagRem_DgssOn=0;
-int FlagRem_DgssOff=0;
+int FlagRem_Dgss2On=0;
 
 int Flag_LockPWM=0;
 int Flag_IORunRef=0;
@@ -628,6 +639,7 @@ int Flag_PwmModuMode=1;
 int Flag_HMISingCtrl=0;
 int Flag_HMIParaCtrl=0;
 int Flag_HMIDgssCtrl=0;
+int Flag_HMIDgss2Ctrl=0;
 int Flag_HMIRstRef=0;
 
 // Fault Alarm Remap Word

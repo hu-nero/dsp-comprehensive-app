@@ -402,8 +402,8 @@ extern float PLL_ErrTotal;
 /////////////////////// Hardware Ctrl  /////////////////////////////
 ////////////////////////////////////////////////////////////////////
 // DI
-extern union DataBit_Type IOInput1Fpga, IOInput2Fpga;
-extern union DataBit_Type IOInput1, IOInput2;
+extern union DataBit_Type IOInput1Fpga, IOInput2Fpga, IOInput3Fpga, IOInput4Fpga;
+extern union DataBit_Type IOInput1, IOInput2, IOInput3, IOInput4;
 extern union DataBit_Type IOInput1En;
 extern union DataBit_Type IOInput1Logic;
 extern union DataBit_Type IOInput1DisValue;
@@ -412,6 +412,14 @@ extern union DataBit_Type IOInput2En;
 extern union DataBit_Type IOInput2Logic;
 extern union DataBit_Type IOInput2DisValue;
 // DO
+extern union DataBit_Type IOInput3En;
+extern union DataBit_Type IOInput3Logic;
+extern union DataBit_Type IOInput3DisValue;
+
+extern union DataBit_Type IOInput4En;
+extern union DataBit_Type IOInput4Logic;
+extern union DataBit_Type IOInput4DisValue;
+
 extern union DataBit_Type IOOutFpga1, IOOutFpga1Old;
 extern union DataBit_Type IOOutFpga2, IOOutFpga2Old;
 extern union DataBit_Type IOOutput1, IOOutput2;
@@ -657,11 +665,13 @@ extern int CtrlCnt_IORemSingEndFeed;
 extern int CtrlCnt_IORemParaStartFeed;
 extern int CtrlCnt_IORemParaEndFeed;
 extern int CtrlCnt_IORemDgssStartFeed;
+extern int CtrlCnt_IORemDgss2StartFeed;
 extern int CtrlCnt_IORemDgssEndFeed;
 
 extern u16 CtrlCnt_IOSingCtrl;
 extern u16 CtrlCnt_IOParaCtrl;
 extern u16 CtrlCnt_IODgssCtrl;
+extern u16 CtrlCnt_IODgss2Ctrl;
 extern u16 CtrlCnt_IORemSingStartCtrl;
 extern u16 CtrlCnt_IORemSingEndCtrl;
 extern u16 CtrlCnt_IORemParaStartCtrl;
@@ -670,10 +680,11 @@ extern u16 CtrlCnt_IORemDgssStartCtrl;
 extern u16 CtrlCnt_IORemDgssEndCtrl;
 
 // Flag
+extern int Flag_IORstRef;
 extern int Flag_IOSingCtrl;
 extern int Flag_IOParaCtrl;
 extern int Flag_IODgssCtrl;
-extern int Flag_IORstRef;
+extern int Flag_IODgss2Ctrl;
 
 extern int FlagRem_Combine;
 extern int FlagRem_Split;
@@ -683,7 +694,7 @@ extern int FlagRem_SingOff;
 extern int FlagRem_ParaOn;
 extern int FlagRem_ParaOff;
 extern int FlagRem_DgssOn;
-extern int FlagRem_DgssOff;
+extern int FlagRem_Dgss2On;
 
 extern int Flag_LockPWM;
 extern int Flag_IORunRef;
@@ -696,6 +707,7 @@ extern int Flag_PwmModuMode;
 extern int Flag_HMISingCtrl;
 extern int Flag_HMIParaCtrl;
 extern int Flag_HMIDgssCtrl;
+extern int Flag_HMIDgss2Ctrl;
 extern int Flag_HMIRstRef;
 // Fault Alarm Remap Word
 extern union DataBit_Type FltRemapWord1;

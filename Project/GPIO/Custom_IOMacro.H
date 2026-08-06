@@ -58,8 +58,8 @@ extern int CPLDSWVerRead(void);
 #define IO_QF2ParaOff_En			    IOOutput1.DataBit.Bit6 = 1
 #define IO_QF2ParaOff_Dis			    IOOutput1.DataBit.Bit6 = 0
 
-//#define 					IOOutput1.DataBit.Bit7 = 1
-//#define 					IOOutput1.DataBit.Bit7 = 0
+#define IO_QR8Dgss_ON                	IOOutput1.DataBit.Bit7 = 1
+#define IO_QR8Dgss_OFF               	IOOutput1.DataBit.Bit7 = 0
 
 #define IO_QR3Dgss_ON                	IOOutput1.DataBit.Bit8 = 1
 #define IO_QR3Dgss_OFF               	IOOutput1.DataBit.Bit8 = 0
@@ -76,21 +76,33 @@ extern int CPLDSWVerRead(void);
 #define IO_QR7CompCap_ON                IOOutput1.DataBit.Bit12 = 1
 #define IO_QR7CompCap_OFF               IOOutput1.DataBit.Bit12 = 0
 
-//#define                 IOOutput1.DataBit.Bit13 = 1
-//#define                IOOutput1.DataBit.Bit13 = 0
+#define IO_Dgss2Ack_ON					IOOutput1.DataBit.Bit13 = 1
+#define IO_Dgss2Ack_OFF					IOOutput1.DataBit.Bit13 = 0
 
-#define IO_RunLed_ON                IOOutput1.DataBit.Bit14 = 1
-#define IO_RunLed_OFF               IOOutput1.DataBit.Bit14 = 0
+#define IO_RunLed_ON                    IOOutput1.DataBit.Bit14 = 1
+#define IO_RunLed_OFF                   IOOutput1.DataBit.Bit14 = 0
 
-#define IO_FltLed_ON                IOOutput1.DataBit.Bit15 = 1
-#define IO_FltLed_OFF               IOOutput1.DataBit.Bit15 = 0
-#define IO_FltLed_TOG               IOOutput1.DataBit.Bit15 ^= 1
+#define IO_FltLed_ON                    IOOutput1.DataBit.Bit15 = 1
+#define IO_FltLed_OFF                   IOOutput1.DataBit.Bit15 = 0
+#define IO_FltLed_TOG                   IOOutput1.DataBit.Bit15 ^= 1
 
-#define IO_QR1Sing_ON				IOOutput2.DataBit.Bit6 = 0
-#define IO_QR1Sing_OFF				IOOutput2.DataBit.Bit6 = 1
+#define IO_QR9CompCap_ON                IOOutput2.DataBit.Bit0 = 1
+#define IO_QR9CompCap_OFF               IOOutput2.DataBit.Bit0 = 0
 
-#define IO_QR2Para_ON				IOOutput2.DataBit.Bit7 = 0
-#define IO_QR2Para_OFF				IOOutput2.DataBit.Bit7 = 1
+#define IO_QR10CompCap_ON                IOOutput2.DataBit.Bit1 = 1
+#define IO_QR10CompCap_OFF               IOOutput2.DataBit.Bit1 = 0
+
+#define IO_QR11CompCap_ON                IOOutput2.DataBit.Bit2 = 1
+#define IO_QR11CompCap_OFF               IOOutput2.DataBit.Bit2 = 0
+
+#define IO_QR12CompCap_ON                IOOutput2.DataBit.Bit3 = 1
+#define IO_QR12CompCap_OFF               IOOutput2.DataBit.Bit3 = 0
+
+#define IO_QR1Sing_ON				    IOOutput2.DataBit.Bit6 = 0
+#define IO_QR1Sing_OFF				    IOOutput2.DataBit.Bit6 = 1
+
+#define IO_QR2Para_ON				    IOOutput2.DataBit.Bit7 = 0
+#define IO_QR2Para_OFF				    IOOutput2.DataBit.Bit7 = 1
 /////////////////////////////////////IOInputMap////////////////////////////////////////
 #define IO_LocRem_Feed					IOInput1.DataBit.Bit0
 #define IO_Estop_Feed					IOInput1.DataBit.Bit1
@@ -114,10 +126,42 @@ extern int CPLDSWVerRead(void);
 #define IORem_ParaBusOn_Feed			IOInput2.DataBit.Bit2
 #define IORem_ParaBusOff_Feed			IOInput2.DataBit.Bit3
 #define IORem_DegaussOn_Feed            IOInput2.DataBit.Bit4
-#define IORem_DegaussOff_Feed			IOInput2.DataBit.Bit5
+#define IORem_Degauss2On_Feed			IOInput2.DataBit.Bit5
 #define IO_SingQR1_Feed					IOInput2.DataBit.Bit6
 #define IO_ParaQR2_Feed					IOInput2.DataBit.Bit7
 #define IO_DgssQS3_Feed					IOInput2.DataBit.Bit8
+#define IO_DgssKM2_Feed					IOInput2.DataBit.Bit9
+#define IO_Dgss2Ctrl_Feed				IOInput2.DataBit.Bit10
+
+#define IO_CompCap2QS5_Feed				IOInput3.DataBit.Bit0
+#define IO_Dgss2QS6_Feed				IOInput3.DataBit.Bit1
+#define IO_WorkLp2QS4_Feed				IOInput3.DataBit.Bit2
+#define IO_CheckLp2QS4_Feed				IOInput3.DataBit.Bit3
+#define IO_LOAD_A3QS7_1_Feed			IOInput3.DataBit.Bit4
+#define IO_LOAD_A3QS7_2_Feed			IOInput3.DataBit.Bit5
+#define IO_LOAD_A3QS8_1_Feed			IOInput3.DataBit.Bit6
+#define IO_LOAD_A3QS8_2_Feed			IOInput3.DataBit.Bit7
+#define IO_LOAD_A3QS9_1_Feed			IOInput3.DataBit.Bit8
+#define IO_LOAD_A3QS9_2_Feed			IOInput3.DataBit.Bit9
+#define IO_LOAD_A3QS10_1_Feed			IOInput3.DataBit.Bit10
+#define IO_LOAD_A3QS10_2_Feed			IOInput3.DataBit.Bit11
+#define IO_LOAD_A3QS11_1_Feed			IOInput3.DataBit.Bit12
+#define IO_LOAD_A3QS11_2_Feed			IOInput3.DataBit.Bit13
+#define IO_LOAD_A3QS12_1_Feed			IOInput3.DataBit.Bit14
+#define IO_LOAD_A3QS12_2_Feed			IOInput3.DataBit.Bit15
+
+#define IO_LOAD_A3QS13_1_Feed			IOInput4.DataBit.Bit0
+#define IO_LOAD_A3QS13_2_Feed			IOInput4.DataBit.Bit1
+#define IO_LOAD_A3QS14_1_Feed			IOInput4.DataBit.Bit2
+#define IO_LOAD_A3QS14_2_Feed			IOInput4.DataBit.Bit3
+#define IO_LOAD_A3QS15_1_Feed			IOInput4.DataBit.Bit4
+#define IO_LOAD_A3QS15_2_Feed			IOInput4.DataBit.Bit5
+#define IO_LOAD_A3QS16_1_Feed			IOInput4.DataBit.Bit6
+#define IO_LOAD_A3QS16_2_Feed			IOInput4.DataBit.Bit7
+#define IO_LOAD_A3QS17_1_Feed			IOInput4.DataBit.Bit8
+#define IO_LOAD_A3QS17_2_Feed			IOInput4.DataBit.Bit9
+#define IO_LOAD_A3QS18_1_Feed			IOInput4.DataBit.Bit10
+#define IO_LOAD_A3QS18_2_Feed			IOInput4.DataBit.Bit11
 ///////////////////////////////////////////////////////////////////////////////////////
 extern void Flash_CS_En(void);
 extern void Flash_CS_Dis(void);

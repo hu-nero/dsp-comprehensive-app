@@ -293,9 +293,25 @@ const struct  RTMType sParaData_Group25[]=
 /* Line -   5 */  8,0x4040,(void*)&IOInput1.DataInt,
 };
 
+const struct  RTMType sParaData_Group26[]=
+{
+/* Total-  28 */  10,0x0004,(void*)&GroupCtrl[26],
+/* Line -   2 */  1,0x4043,(void*)&IOInput3En.DataInt,
+/* Line -   3 */  2,0x4043,(void*)&IOInput3Logic.DataInt,
+/* Line -   4 */  3,0x4043,(void*)&IOInput3DisValue.DataInt,
+/* Line -   5 */  4,0x4040,(void*)&IOInput3Fpga.DataInt,
+/* Line -   5 */  5,0x4040,(void*)&IOInput3.DataInt,
+
+/* Line -   2 */  6,0x4043,(void*)&IOInput4En.DataInt,
+/* Line -   3 */  7,0x4043,(void*)&IOInput4Logic.DataInt,
+/* Line -   4 */  8,0x4043,(void*)&IOInput4DisValue.DataInt,
+/* Line -   5 */  9,0x4040,(void*)&IOInput4Fpga.DataInt,
+/* Line -   5 */  10,0x4040,(void*)&IOInput4.DataInt,
+};
+
 const struct RTMSummaryType sParaData_Summary[]=
 {                              
-/* Line -  28 */ 25,(void*)&RTM_Reserved,
+/* Line -  28 */ 26,(void*)&RTM_Reserved,
 /* Line -  28 */  1,(void*)(&sParaData_Group1),
 /* Line -  28 */  2,(void*)(&sParaData_Group2),
 /* Line -  28 */  3,(void*)(&sParaData_Group3),
@@ -321,6 +337,7 @@ const struct RTMSummaryType sParaData_Summary[]=
 /* Line -  28 */ 23,(void*)(&sParaData_Group23),
 /* Line -  28 */ 24,(void*)(&sParaData_Group24),
 /* Line -  28 */ 25,(void*)(&sParaData_Group25),
+/* Line -  28 */ 26,(void*)(&sParaData_Group26),
 };
 /**********************************************************************************************/
 

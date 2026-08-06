@@ -76,10 +76,8 @@ union NPR_Status_Word2_Type
 		unsigned CompCapQS2:1;
 		unsigned DgssQS3:	1;
 		unsigned DgssKM1:	1;
-		unsigned Cap1:		1;
-		unsigned Cap2:		1;
-		unsigned Cap3:		1;
-		unsigned Cap4:		1;
+		unsigned DgssKM2:	1;
+		unsigned Rsvd:		3;
 		unsigned ComSync:	1;
 		unsigned ComPwr:	1;
 		unsigned ComHMI:	1;

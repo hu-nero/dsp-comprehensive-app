@@ -160,7 +160,8 @@ void main(void)
 			CtrlCnt_LedTogg = 0;
 			IO_DSPLED_TOG;
 			GetFlowRate_Calc();
-            MotorFreq_FpgaScan();
+            MotorFreq_1_FpgaScan();
+            MotorFreq_2_FpgaScan();
 		}
 
 		if(RealTime1ms >= 20)
@@ -428,15 +429,12 @@ void FunStatusUpdate(void)
 	MainStusWord.DataBit.PwrUps = IO_PwrUps_Feed;
 	MainStusWord.DataBit.PwrGrid = IO_PwrGrid_Feed;
 	MainSta2Word.DataBit.DgssKM1 = IO_DgssKM1_Feed;
+	MainSta2Word.DataBit.DgssKM2 = IO_DgssKM2_Feed;
 	MainStusWord.DataBit.ShockCarIn = IO_ShockCar_Feed;
 	MainStusWord.DataBit.CompCarIn = IO_CompCar_Feed;
 	MainSta2Word.DataBit.DgssQS3 = IO_DgssQS3_Feed;
 	MainSta2Word.DataBit.SingQR1 = IO_SingQR1_Feed;
 	MainSta2Word.DataBit.ParaQR2 = IO_ParaQR2_Feed;
-	MainSta2Word.DataBit.Cap1 = Cap_Ctrl_Word.DataBit.Bit0;
-	MainSta2Word.DataBit.Cap2 = Cap_Ctrl_Word.DataBit.Bit1;
-	MainSta2Word.DataBit.Cap3 = Cap_Ctrl_Word.DataBit.Bit2;
-	MainSta2Word.DataBit.Cap4 = Cap_Ctrl_Word.DataBit.Bit3;
 
 	if((AlarmWord1.DataInt) || (AlarmWord2.DataInt))
 	{
@@ -1367,7 +1365,7 @@ void GetVoltCurr(void)
     }
     else if( (!MainSta2Word.DataBit.WorkLpQS1) && (MainSta2Word.DataBit.CheckLpQS1) )
     {
-        if (vLine_min > 20)
+        if (vLine_max > 20)
         {
             P_Sys = (P_Work)*0.001073;
             Q_Sys = (Q_Work)*0.001062;

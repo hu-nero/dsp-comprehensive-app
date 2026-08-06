@@ -331,6 +331,17 @@ void GPIO_init(void)
 	IOInput2Logic.DataInt = 0x780;
 	IOInput2DisValue.DataInt = 0;
 
+	IOInput3Fpga.DataInt = 0;
+	IOInput3.DataInt = 0;
+	IOInput3En.DataInt = 0xFFFF;
+	IOInput3Logic.DataInt = 0x0;
+	IOInput3DisValue.DataInt = 0;
+
+	IOInput4Fpga.DataInt = 0;
+	IOInput4.DataInt = 0;
+	IOInput4En.DataInt = 0xFFFF;
+	IOInput4Logic.DataInt = 0x0;
+	IOInput4DisValue.DataInt = 0;
 
 	IOOutFpga1.DataInt = 0;
 	IOOutFpga1Old.DataInt = 0xFFFF;

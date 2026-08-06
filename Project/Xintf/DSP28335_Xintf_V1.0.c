@@ -188,6 +188,10 @@ void IOInMapLogic(void)
         |(IOInput1En.DataInt & (~(IOInput1Fpga.DataInt^IOInput1Logic.DataInt)));
     IOInput2.DataInt = ((~IOInput2En.DataInt) & IOInput2DisValue.DataInt)
         |(IOInput2En.DataInt & (~(IOInput2Fpga.DataInt^IOInput2Logic.DataInt)));
+    IOInput3.DataInt = ((~IOInput3En.DataInt) & IOInput3DisValue.DataInt)
+        |(IOInput3En.DataInt & (~(IOInput3Fpga.DataInt^IOInput3Logic.DataInt)));
+    IOInput4.DataInt = ((~IOInput4En.DataInt) & IOInput4DisValue.DataInt)
+        |(IOInput4En.DataInt & (~(IOInput4Fpga.DataInt^IOInput4Logic.DataInt)));
 }
 void IOInputCtrlFlag(void)
 {
@@ -195,13 +199,14 @@ void IOInputCtrlFlag(void)
 	static bool bool_io_single = false;
 	static bool bool_io_parallel = false;
 	static bool bool_io_degauss = false;
+	static bool bool_io_degauss2 = false;
 
 	static bool bool_io_rem_single_start = false;
 	static bool bool_io_rem_single_end = false;
 	static bool bool_io_rem_parallel_start = false;
 	static bool bool_io_rem_parallel_end = false;
 	static bool bool_io_rem_degauss_start = false;
-	static bool bool_io_rem_degauss_end = false;
+	static bool bool_io_rem_degauss2_start = false;
 
     if (!IO_LocRem_Feed)
     {
@@ -210,7 +215,7 @@ void IOInputCtrlFlag(void)
         bool_io_rem_parallel_start = false;
         bool_io_rem_parallel_end = false;
         bool_io_rem_degauss_start = false;
-        bool_io_rem_degauss_end = false;
+        bool_io_rem_degauss2_start = false;
 
         if((bool_io_rst == false)&&(IO_RstRef_Feed == 1))
         {
@@ -317,6 +322,33 @@ void IOInputCtrlFlag(void)
                 CtrlCnt_IODgssCtrl = 0;
                 Flag_IODgssCtrl = 1;
                 Flag_HMIDgssCtrl = 1;
+            }
+        }
+
+        if((bool_io_degauss2 == false)&&(IO_Dgss2Ctrl_Feed == 1))
+        {
+            if(CtrlCnt_IODgss2Ctrl < 20)
+            {
+                CtrlCnt_IODgss2Ctrl ++;
+            }
+            else
+            {
+                bool_io_degauss2 = true;
+                CtrlCnt_IODgss2Ctrl = 0;
+            }
+        }
+        else if((bool_io_degauss2 == true)&&(IO_Dgss2Ctrl_Feed == 0))
+        {
+            if(CtrlCnt_IODgss2Ctrl < 20)
+            {
+                CtrlCnt_IODgss2Ctrl ++;
+            }
+            else
+            {
+                bool_io_degauss2 = false;
+                CtrlCnt_IODgss2Ctrl = 0;
+                Flag_IODgss2Ctrl = 1;
+                Flag_HMIDgss2Ctrl = 1;
             }
         }
     }
@@ -457,29 +489,29 @@ void IOInputCtrlFlag(void)
             }
         }
 
-        if((bool_io_rem_degauss_end == false)&&(IORem_DegaussOff_Feed == 1))
+        if((bool_io_rem_degauss2_start == false)&&(IORem_Degauss2On_Feed == 1))
         {
-            if(CtrlCnt_IORemDgssEndFeed < 20)
+            if(CtrlCnt_IORemDgss2StartFeed < 20)
             {
-                CtrlCnt_IORemDgssEndFeed ++;
+                CtrlCnt_IORemDgss2StartFeed ++;
             }
             else
             {
-                bool_io_rem_degauss_end = true;
-                CtrlCnt_IORemDgssEndFeed = 0;
+                bool_io_rem_degauss2_start = true;
+                CtrlCnt_IORemDgss2StartFeed = 0;
             }
         }
-        else if((bool_io_rem_degauss_end == true)&&(IORem_DegaussOff_Feed == 0))
+        else if((bool_io_rem_degauss2_start == true)&&(IORem_Degauss2On_Feed == 0))
         {
-            if(CtrlCnt_IORemDgssEndFeed < 20)
+            if(CtrlCnt_IORemDgss2StartFeed < 20)
             {
-                CtrlCnt_IORemDgssEndFeed ++;
+                CtrlCnt_IORemDgss2StartFeed ++;
             }
             else
             {
-                bool_io_rem_degauss_end = false;
-                CtrlCnt_IORemDgssEndFeed = 0;
-                FlagRem_DgssOff = 1;
+                bool_io_rem_degauss2_start= false;
+                CtrlCnt_IORemDgss2StartFeed = 0;
+                FlagRem_Dgss2On = 1;
             }
         }
     }
@@ -529,8 +561,11 @@ void IO_Scan(void)
 	for(i=0; i<5; i++);
 	IOInput1Fpga.DataInt = FPGARDIOSTS1;
 	for(i=0; i<5; i++);
-//	IOInputFpga2.DataInt = FPGARDIOSTS2;
-	IOInput2Fpga.DataInt = FPGARDIOSTS3;
+	IOInput2Fpga.DataInt = FPGARDIOSTS2;
+	for(i=0; i<5; i++);
+	IOInput3Fpga.DataInt = FPGARDIOSTS3;
+	for(i=0; i<5; i++);
+	IOInput4Fpga.DataInt = FPGARDIOSTS4;
 	IOInMapLogic();
     IOInputCtrlFlag();
 	//write IO output
@@ -562,16 +597,35 @@ int CPLDSWVerRead(void)
 	return temp;
 }
 
-void MotorFreq_FpgaScan(void)
+void MotorFreq_1_FpgaScan(void)
 {
 	u16 utmp=0;
 	u16 utmpH, utmpL;
 	u32 ultmp;
 
     // frequency
-    utmpL = FPGARDCLKCNTL;
-    utmpH = FPGARDCLKCNTH;
-    utmp = FPGARDFREQ;
+    utmpL = FPGARDCLKCNTL_1;
+    utmpH = FPGARDCLKCNTH_1;
+    utmp = FPGARDFREQ_1;
+
+    ultmp = (u32)utmpH*65536 + (u32)utmpL;
+
+    if(ultmp)
+    {
+        FpgaMotorFreq = 100000.0 *utmp /ultmp;
+    }
+}
+
+void MotorFreq_2_FpgaScan(void)
+{
+	u16 utmp=0;
+	u16 utmpH, utmpL;
+	u32 ultmp;
+
+    // frequency
+    utmpL = FPGARDCLKCNTL_2;
+    utmpH = FPGARDCLKCNTH_2;
+    utmp = FPGARDFREQ_2;
 
     ultmp = (u32)utmpH*65536 + (u32)utmpL;
 

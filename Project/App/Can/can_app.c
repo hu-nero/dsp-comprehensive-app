@@ -52,7 +52,7 @@
 #define ADC0_CH5_Value                  *(unsigned  int *)(0x4060)
 
 static CanAppA3QFxStatus_t gCanAppA3QFxStatus;
-static uint16_t s_switchStatus[4] = {0, 0, 0, 0};
+static uint16_t s_switchStatus[5] = {0, 0, 0, 0, 0};
 
 static CAN_App_func_status_handler_t g_func_status_handler = NULL;
 // 全局柜体控制上下文
@@ -418,6 +418,12 @@ CAN_App_RecordPanelSwitchStatus(void)
         s_switchStatus[3] = ! s_switchStatus[3];
         Flag_IODgssCtrl = 0;
     }
+
+    if (Flag_IODgss2Ctrl == 1)
+    {
+        s_switchStatus[4] = ! s_switchStatus[4];
+        Flag_IODgss2Ctrl = 0;
+    }
 }
 
 /**
@@ -505,8 +511,18 @@ Hardware_SwitchControl(uint16_t SwitchId, SwitchState_t State)
                 }
             }
             break;
-        case DO_ID_RESERVE2:
+        case DO_ID_A3QR8:
             {
+                if (State == SWITCH_ON)
+                {
+                    IO_QR8Dgss_ON;
+                    MainSta2WordCtrl.DataBit.DgssKM2 = 1;
+                }
+                else if (State == SWITCH_OFF)
+                {
+                    IO_QR8Dgss_OFF;
+                    MainSta2WordCtrl.DataBit.DgssKM2 = 0;
+                }
             }
             break;
         case DO_ID_A3QR3:
@@ -571,8 +587,16 @@ Hardware_SwitchControl(uint16_t SwitchId, SwitchState_t State)
                 }
             }
             break;
-        case DO_ID_RESERVE3:
+        case DO_ID_K14:
             {
+                if (State == SWITCH_ON)
+                {
+                    IO_Dgss2Ack_ON;
+                }
+                else if (State == SWITCH_OFF)
+                {
+                    IO_Dgss2Ack_OFF;
+                }
             }
             break;
         case DO_ID_RUNLED:
@@ -596,6 +620,54 @@ Hardware_SwitchControl(uint16_t SwitchId, SwitchState_t State)
                 else if (State == SWITCH_OFF)
                 {
                 	IO_FltLed_OFF;
+                }
+            }
+            break;
+        case DO_ID_A3QR9:
+            {
+                if (State == SWITCH_ON)
+                {
+                    IO_QR9CompCap_ON;
+                }
+                else if (State == SWITCH_OFF)
+                {
+                    IO_QR9CompCap_OFF;
+                }
+            }
+            break;
+        case DO_ID_A3QR10:
+            {
+                if (State == SWITCH_ON)
+                {
+                    IO_QR10CompCap_ON;
+                }
+                else if (State == SWITCH_OFF)
+                {
+                    IO_QR10CompCap_OFF;
+                }
+            }
+            break;
+        case DO_ID_A3QR11:
+            {
+                if (State == SWITCH_ON)
+                {
+                    IO_QR11CompCap_ON;
+                }
+                else if (State == SWITCH_OFF)
+                {
+                    IO_QR11CompCap_OFF;
+                }
+            }
+            break;
+        case DO_ID_A3QR12:
+            {
+                if (State == SWITCH_ON)
+                {
+                    IO_QR12CompCap_ON;
+                }
+                else if (State == SWITCH_OFF)
+                {
+                    IO_QR12CompCap_OFF;
                 }
             }
             break;
@@ -639,6 +711,7 @@ Hardware_SwitchControl(uint16_t SwitchId, SwitchState_t State)
                     Flag_IOSingCtrl = 0;
                     Flag_IOParaCtrl = 0;
                     Flag_IODgssCtrl=0;
+                    Flag_IODgss2Ctrl=0;
                 }
                 else if (State == SWITCH_OFF)
                 {
@@ -678,6 +751,18 @@ Hardware_SwitchControl(uint16_t SwitchId, SwitchState_t State)
                 else if (State == SWITCH_OFF)
                 {
                     s_switchStatus[3] = 0;
+                }
+            }
+            break;
+        case DO_ID_SHORT2_SET:
+            {
+                if (State == SWITCH_ON)
+                {
+                    s_switchStatus[4] = 1;
+                }
+                else if (State == SWITCH_OFF)
+                {
+                    s_switchStatus[4] = 0;
                 }
             }
             break;
@@ -743,28 +828,32 @@ Hardware_SwitchFeed(uint16_t SwitchId)
             {
             	return IO_DgssKM1_Feed;
             }
+        case DI_ID_A3QF8:
+            {
+            	return IO_DgssKM2_Feed;
+            }
         case DI_ID_SINGLE:
             {
                 uint16_t state = Flag_IOSingCtrl; 
                 Flag_IOSingCtrl = 0;
-                /*return IO_SingCtrl_Feed;*/
-                /*return s_switchStatus[1];*/
                 return state;
             }
         case DI_ID_BUS1:
             {
                 uint16_t state = Flag_IOParaCtrl; 
                 Flag_IOParaCtrl = 0;
-                /*return IO_ParaCtrl_Feed;*/
-                /*return s_switchStatus[2];*/
                 return state;
             }
-        case DI_ID_Short:
+        case DI_ID_SHORT1:
             {
                 uint16_t state = Flag_IODgssCtrl; 
                 Flag_IODgssCtrl = 0;
-                /*return IO_DgssCtrl_Feed;*/
-                /*return s_switchStatus[3];*/
+                return state;
+            }
+        case DI_ID_SHORT2:
+            {
+                uint16_t state = Flag_IODgss2Ctrl; 
+                Flag_IODgss2Ctrl = 0;
                 return state;
             }
         case DI_ID_IMPACT_VEHICLE:
@@ -799,16 +888,16 @@ Hardware_SwitchFeed(uint16_t SwitchId)
                 FlagRem_ParaOff = 0;
                 return state;
             }
-        case DI_ID_REM_SHORT_START:
+        case DI_ID_REM_SHORT1_START:
             {
                 uint16_t state = FlagRem_DgssOn; 
                 FlagRem_DgssOn = 0;
                 return state;
             }
-        case DI_ID_REM_SHORT_END:
+        case DI_ID_REM_SHORT2_START:
             {
-                uint16_t state = FlagRem_DgssOff; 
-                FlagRem_DgssOff = 0;
+                uint16_t state = FlagRem_Dgss2On; 
+                FlagRem_Dgss2On = 0;
                 return state;
             }
         case DI_ID_A3QR1:
@@ -818,6 +907,118 @@ Hardware_SwitchFeed(uint16_t SwitchId)
         case DI_ID_A3QR2:
             {
                 return IO_ParaQR2_Feed;
+            }
+        case DI_ID_A3QS5:
+            {
+                return IO_CompCap2QS5_Feed;
+            }
+        case DI_ID_A3QS6:
+            {
+                return IO_Dgss2QS6_Feed;
+            }
+        case DI_ID_A3QS4:
+            {
+                return IO_WorkLp2QS4_Feed;
+            }
+        case DI_ID_A3K19:
+            {
+                return IO_CheckLp2QS4_Feed;
+            }
+        case DI_ID_A3QS7_1:
+            {
+                return IO_LOAD_A3QS7_1_Feed;
+            }
+        case DI_ID_A3QS7_2:
+            {
+                return IO_LOAD_A3QS7_2_Feed;
+            }
+        case DI_ID_A3QS8_1:
+            {
+                return IO_LOAD_A3QS8_1_Feed;
+            }
+        case DI_ID_A3QS8_2:
+            {
+                return IO_LOAD_A3QS8_2_Feed;
+            }
+        case DI_ID_A3QS9_1:
+            {
+                return IO_LOAD_A3QS9_1_Feed;
+            }
+        case DI_ID_A3QS9_2:
+            {
+                return IO_LOAD_A3QS9_2_Feed;
+            }
+        case DI_ID_A3QS10_1:
+            {
+                return IO_LOAD_A3QS10_1_Feed;
+            }
+        case DI_ID_A3QS10_2:
+            {
+                return IO_LOAD_A3QS10_2_Feed;
+            }
+        case DI_ID_A3QS11_1:
+            {
+                return IO_LOAD_A3QS11_1_Feed;
+            }
+        case DI_ID_A3QS11_2:
+            {
+                return IO_LOAD_A3QS11_2_Feed;
+            }
+        case DI_ID_A3QS12_1:
+            {
+                return IO_LOAD_A3QS12_1_Feed;
+            }
+        case DI_ID_A3QS12_2:
+            {
+                return IO_LOAD_A3QS12_2_Feed;
+            }
+        case DI_ID_A3QS13_1:
+            {
+                return IO_LOAD_A3QS13_1_Feed;
+            }
+        case DI_ID_A3QS13_2:
+            {
+                return IO_LOAD_A3QS13_2_Feed;
+            }
+        case DI_ID_A3QS14_1:
+            {
+                return IO_LOAD_A3QS14_1_Feed;
+            }
+        case DI_ID_A3QS14_2:
+            {
+                return IO_LOAD_A3QS14_2_Feed;
+            }
+        case DI_ID_A3QS15_1:
+            {
+                return IO_LOAD_A3QS15_1_Feed;
+            }
+        case DI_ID_A3QS15_2:
+            {
+                return IO_LOAD_A3QS15_2_Feed;
+            }
+        case DI_ID_A3QS16_1:
+            {
+                return IO_LOAD_A3QS16_1_Feed;
+            }
+        case DI_ID_A3QS16_2:
+            {
+                return IO_LOAD_A3QS16_2_Feed;
+            }
+        case DI_ID_A3QS17_1:
+            {
+                return IO_LOAD_A3QS17_1_Feed;
+            }
+        case DI_ID_A3QS17_2:
+            {
+                return IO_LOAD_A3QS17_2_Feed;
+            }
+        case DI_ID_A3QS18_1:
+            {
+                return IO_LOAD_A3QS18_1_Feed;
+            }
+        case DI_ID_A3QS18_2:
+            {
+                return IO_LOAD_A3QS18_2_Feed;
             }
         default:break;
     }
