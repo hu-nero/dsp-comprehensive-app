@@ -451,8 +451,39 @@ Cabinet_ReadAllSwitchStatus(CabinetContext_t* Context)
     Context->switch_list.A3QF1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QF1);
     Context->switch_list.A3QF2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QF2);
     Context->switch_list.A3QF3_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QF3);
+    Context->switch_list.A3QF8_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QF8);
     Context->switch_list.A3QR1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QR1);
     Context->switch_list.A3QR2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QR2);
+
+    Context->switch_list.A3QS4_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS4);
+    Context->switch_list.A3K19_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3K19);
+    Context->switch_list.A3QS5_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS5);
+    Context->switch_list.A3QS6_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS6);
+
+    Context->switch_list.A3QS7_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS7_1);
+    Context->switch_list.A3QS7_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS7_2);
+    Context->switch_list.A3QS8_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS8_1);
+    Context->switch_list.A3QS8_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS8_2);
+    Context->switch_list.A3QS9_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS9_1);
+    Context->switch_list.A3QS9_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS9_2);
+    Context->switch_list.A3QS10_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS10_1);
+    Context->switch_list.A3QS10_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS10_2);
+    Context->switch_list.A3QS11_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS11_1);
+    Context->switch_list.A3QS11_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS11_2);
+    Context->switch_list.A3QS12_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS12_1);
+    Context->switch_list.A3QS12_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS12_2);
+    Context->switch_list.A3QS13_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS13_1);
+    Context->switch_list.A3QS13_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS13_2);
+    Context->switch_list.A3QS14_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS14_1);
+    Context->switch_list.A3QS14_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS14_2);
+    Context->switch_list.A3QS15_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS15_1);
+    Context->switch_list.A3QS15_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS15_2);
+    Context->switch_list.A3QS16_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS16_1);
+    Context->switch_list.A3QS16_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS16_2);
+    Context->switch_list.A3QS17_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS17_1);
+    Context->switch_list.A3QS17_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS17_2);
+    Context->switch_list.A3QS18_1_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS18_1);
+    Context->switch_list.A3QS18_2_switch = (SwitchState_t)Context->switch_feed(DI_ID_A3QS18_2);
 }
 
 static inline bool

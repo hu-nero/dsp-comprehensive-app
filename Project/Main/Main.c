@@ -118,98 +118,99 @@ void main(void)
 	CAN_App_Init();
 	CAN_App_Switch_Init();
     hal_timer0_callback_set(Main_BaseMs_Handler);
-	for(; ;)
-	{
-        CAN_App_RxLoop();
-		EINT;
-///////////////////////////////////////////////////////////////////////////////
-#ifdef DEBUG
-		Sci_Monitor_RxData(&ScibRegs, SCIBRecvBuffer, &SCIBRecvTail);
-		Monitor_Rx_Protocol(SCIBRecvBuffer, &SCIBRecvFront, SCIBRecvTail, SCIBSendBuffer, &SCIBSendTail);
-		Software_oscilloscope(SCIBSend_1ms, SCIBSendBuffer, &SCIBSendTail);
-		Sci_Monitor_TxData(&ScibRegs, SCIBSendBuffer, &SCIBSendFront, SCIBSendTail, SCIBSend_1ms);
-#else
-		Modbus_Send_To_HMI();
-		Sci_Modbus_RxData(&ScibRegs, Modbus_RecvBuffer, &Modbus_RecvTail, Modbus_Recv_BUFF_SIZE);
-		ModbusRTU_Protocol(Modbus_RecvBuffer, &Modbus_RecvFront, Modbus_RecvTail, Modbus_Recv_BUFF_SIZE, Modbus_SendBuffer);
-        Sci_Modbus_SendArray_loop(&ScibRegs, Modbus_SendBuffer);
-		Modbus_Recv_For_HMI();
-#endif
-		///////////////////////////////////////////////////////////////////////////////
-        /*Sci_DCS_RxData(&SciaRegs, MbsDcs_RecvBuffer, &MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE);*/
-        /*ModbusDcs_Protocol(MbsDcs_RecvBuffer, &MbsDcs_RecvFront, MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE, MbsDcs_SendBuffer);*/
-		///////////////////////////////////////////////////////////////////////////////
-		Sci_Remote_RxData(&ScicRegs, MbsRem_RecvBuffer, &MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE);
-		ModbusRem_Protocol(MbsRem_RecvBuffer, &MbsRem_RecvFront, MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE, MbsRem_SendBuffer);
-        Sci_Remote_SendArray_loop(&ScicRegs, MbsRem_SendBuffer);
-///////////////////////////////////////////////////////////////////////////////
-		Flag_EEPROMCheck = EEPROMAccess(&ParaDownloadCtrlWord, &EEPROMAceNum);
-		if(Flag_EEPROMCheck == 30)
-		{
-			if(FaultMask_Map(40) == 1)
-			{
-				if(NPR_FaultCode == 0)
-				{
-					FunFaultReact();
-					ParaDownloadFaultNum = EEPROMAceNum - 1;
-                    NPR_FaultCode = 40;
-				}
-			}
-			FaultWord_Map(40);
-		}
+    for(;;);
+	/*for(; ;)*/
+	/*{*/
+        /*CAN_App_RxLoop();*/
+		/*EINT;*/
+/*///////////////////////////////////////////////////////////////////////////////*/
+/*#ifdef DEBUG*/
+		/*Sci_Monitor_RxData(&ScibRegs, SCIBRecvBuffer, &SCIBRecvTail);*/
+		/*Monitor_Rx_Protocol(SCIBRecvBuffer, &SCIBRecvFront, SCIBRecvTail, SCIBSendBuffer, &SCIBSendTail);*/
+		/*Software_oscilloscope(SCIBSend_1ms, SCIBSendBuffer, &SCIBSendTail);*/
+		/*Sci_Monitor_TxData(&ScibRegs, SCIBSendBuffer, &SCIBSendFront, SCIBSendTail, SCIBSend_1ms);*/
+/*#else*/
+		/*Modbus_Send_To_HMI();*/
+		/*Sci_Modbus_RxData(&ScibRegs, Modbus_RecvBuffer, &Modbus_RecvTail, Modbus_Recv_BUFF_SIZE);*/
+		/*ModbusRTU_Protocol(Modbus_RecvBuffer, &Modbus_RecvFront, Modbus_RecvTail, Modbus_Recv_BUFF_SIZE, Modbus_SendBuffer);*/
+        /*Sci_Modbus_SendArray_loop(&ScibRegs, Modbus_SendBuffer);*/
+		/*Modbus_Recv_For_HMI();*/
+/*#endif*/
+		/*///////////////////////////////////////////////////////////////////////////////*/
+        /*[>Sci_DCS_RxData(&SciaRegs, MbsDcs_RecvBuffer, &MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE);<]*/
+        /*[>ModbusDcs_Protocol(MbsDcs_RecvBuffer, &MbsDcs_RecvFront, MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE, MbsDcs_SendBuffer);<]*/
+		/*///////////////////////////////////////////////////////////////////////////////*/
+		/*Sci_Remote_RxData(&ScicRegs, MbsRem_RecvBuffer, &MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE);*/
+		/*ModbusRem_Protocol(MbsRem_RecvBuffer, &MbsRem_RecvFront, MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE, MbsRem_SendBuffer);*/
+        /*Sci_Remote_SendArray_loop(&ScicRegs, MbsRem_SendBuffer);*/
+/*///////////////////////////////////////////////////////////////////////////////*/
+		/*Flag_EEPROMCheck = EEPROMAccess(&ParaDownloadCtrlWord, &EEPROMAceNum);*/
+		/*if(Flag_EEPROMCheck == 30)*/
+		/*{*/
+			/*if(FaultMask_Map(40) == 1)*/
+			/*{*/
+				/*if(NPR_FaultCode == 0)*/
+				/*{*/
+					/*FunFaultReact();*/
+					/*ParaDownloadFaultNum = EEPROMAceNum - 1;*/
+                    /*NPR_FaultCode = 40;*/
+				/*}*/
+			/*}*/
+			/*FaultWord_Map(40);*/
+		/*}*/
 
-		if(CtrlCnt_LedTogg > 500)
-		{
-			CtrlCnt_LedTogg = 0;
-			IO_DSPLED_TOG;
-			GetFlowRate_Calc();
-            MotorFreq_1_FpgaScan();
-            MotorFreq_2_FpgaScan();
-		}
+		/*if(CtrlCnt_LedTogg > 500)*/
+		/*{*/
+			/*CtrlCnt_LedTogg = 0;*/
+			/*IO_DSPLED_TOG;*/
+			/*GetFlowRate_Calc();*/
+            /*MotorFreq_1_FpgaScan();*/
+            /*MotorFreq_2_FpgaScan();*/
+		/*}*/
 
-		if(RealTime1ms >= 20)
-		{
-			RealTime20msFun();
-			RealTime1ms = 0;
-		}
-//////////////////////////////////////////////////////////////////////////////
-        if(SysCnt_1s != SysCnt_1sOld)
-        {
-            SysCnt_1sOld = SysCnt_1s;
-			FunStatusUpdate();
-            npr_1s_protection();
-            MainStusWord.DataBit.Toggle ^= 1;
-        }
-		//////////////////////////////////////////////////////////////////////////////
-		if(SysCnt_1ms != SysCnt_1msOld)
-		{
-			SysCnt_1msOld = SysCnt_1ms;
-            CAN_App_MainLoop();
-			IO_Scan();
-			Inner_ADCScan();
-			CalImbalance();
-			FunResetAct();
-			RemCommVarRemap();
-			DcsCommVarRemap();
-//			RmsFillter();
-///////////////////////////////////////////////////////////////////////////////////////////
-			//Ctrl Logic
-			if(Status_NPRRun == 0)
-			{
-				if(SysCnt_1ms >= 500)
-				{
-					if(NPR_FaultCode == 0)
-					{
-						ParaDownloadCtrlWord = 1;
-						EEPROMAceNum = 1;
-						SysCnt_1ms = 0;
-						Status_NPRRun = 1;
-					}
-				}
-			}
-	//////////////////////////////////////////////////////////////////////////////////////////
-		}
-	}
+		/*if(RealTime1ms >= 20)*/
+		/*{*/
+			/*RealTime20msFun();*/
+			/*RealTime1ms = 0;*/
+		/*}*/
+/*//////////////////////////////////////////////////////////////////////////////*/
+        /*if(SysCnt_1s != SysCnt_1sOld)*/
+        /*{*/
+            /*SysCnt_1sOld = SysCnt_1s;*/
+			/*FunStatusUpdate();*/
+            /*npr_1s_protection();*/
+            /*MainStusWord.DataBit.Toggle ^= 1;*/
+        /*}*/
+		/*//////////////////////////////////////////////////////////////////////////////*/
+		/*if(SysCnt_1ms != SysCnt_1msOld)*/
+		/*{*/
+			/*SysCnt_1msOld = SysCnt_1ms;*/
+            /*CAN_App_MainLoop();*/
+			/*IO_Scan();*/
+			/*Inner_ADCScan();*/
+			/*CalImbalance();*/
+			/*FunResetAct();*/
+			/*RemCommVarRemap();*/
+			/*DcsCommVarRemap();*/
+/*//			RmsFillter();*/
+/*///////////////////////////////////////////////////////////////////////////////////////////*/
+			/*//Ctrl Logic*/
+			/*if(Status_NPRRun == 0)*/
+			/*{*/
+				/*if(SysCnt_1ms >= 500)*/
+				/*{*/
+					/*if(NPR_FaultCode == 0)*/
+					/*{*/
+						/*ParaDownloadCtrlWord = 1;*/
+						/*EEPROMAceNum = 1;*/
+						/*SysCnt_1ms = 0;*/
+						/*Status_NPRRun = 1;*/
+					/*}*/
+				/*}*/
+			/*}*/
+	/*//////////////////////////////////////////////////////////////////////////////////////////*/
+		/*}*/
+	/*}*/
 }
 /******************************************************************/
 void INT28335_process(void)

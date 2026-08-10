@@ -40,24 +40,26 @@ typedef enum {
 // 区段柜所有开关
 typedef struct
 {
-    SwitchState_t manual_switch;             // 手动/自动开关状态
+    SwitchState_t manual_switch;           // 手动/自动开关状态
     SwitchState_t emergency_stop_switch;   // 急停开关状态
     SwitchState_t reset_switch;            // 复位开关状态
     SwitchState_t single_switch;           // 单机开关状态
     SwitchState_t bus1_switch;             // 母线1开关状态
     SwitchState_t short_switch;            // 面板短接开关状态（消磁）
+    SwitchState_t short2_switch;           // 面板短接开关状态（消磁）
 
     SwitchState_t remote_ctrl_single_feed_switch;            // 远端单机反馈的控制
-    SwitchState_t remote_ctrl_parallel_feed_switch;            // 面板短接开关状态（消磁）
+    SwitchState_t remote_ctrl_parallel_feed_switch;          // 面板短接开关状态（消磁）
 
-    SwitchState_t A3QS1_switch;              // 单机/并机母线刀闸
-    SwitchState_t A3K17_switch;              // 检修母线刀闸
-    SwitchState_t A3QS2_switch;              // 补偿电容刀闸
-    SwitchState_t A3QS3_switch;              // 消磁刀闸
+    SwitchState_t A3QS1_switch;       // 单机/并机母线刀闸
+    SwitchState_t A3K17_switch;       // 检修母线刀闸
+    SwitchState_t A3QS2_switch;       // 补偿电容刀闸
+    SwitchState_t A3QS3_switch;       // 消磁刀闸
     SwitchState_t A3QF1_switch;       // 单机QF1
     SwitchState_t A3QR1_switch;       // 单机QR1
     SwitchState_t A3QF2_switch;       // 并机QF2
-    SwitchState_t A3QF3_switch;       // 消磁按键反馈
+    SwitchState_t A3QF3_switch;       // 1号消磁按键反馈
+    SwitchState_t A3QF8_switch;       // 2号消磁按键反馈
     SwitchState_t A3QR2_switch;       // 并机QR2
     SwitchState_t A3QR3_switch;       // 消磁回路QR3
     SwitchState_t A3QR4_switch;       // 补偿电容
@@ -65,8 +67,38 @@ typedef struct
     SwitchState_t A3QR6_switch;       // 补偿电容
     SwitchState_t A3QR7_switch;       // 补偿电容
 
-    SwitchState_t RUNLED_switch;       // 补偿电容
-    SwitchState_t FLTLED_switch;       // 补偿电容
+    SwitchState_t RUNLED_switch;      // 运行指示灯
+    SwitchState_t FLTLED_switch;      // 故障指示灯
+
+    SwitchState_t A3QS4_switch;       // 负载2工作刀闸
+    SwitchState_t A3K19_switch;       // 负载2检修刀闸
+    SwitchState_t A3QS5_switch;       // 负载2补偿电容刀闸
+    SwitchState_t A3QS6_switch;       // 2号消磁刀闸
+
+    SwitchState_t A3QS7_1_switch;             // JH01/1
+    SwitchState_t A3QS7_2_switch;             // JH01/2
+    SwitchState_t A3QS8_1_switch;             // JH02/1
+    SwitchState_t A3QS8_2_switch;             // JH02/2
+    SwitchState_t A3QS9_1_switch;             // JH03/1
+    SwitchState_t A3QS9_2_switch;             // JH03/2
+    SwitchState_t A3QS10_1_switch;            // JH04/1
+    SwitchState_t A3QS10_2_switch;            // JH04/2
+    SwitchState_t A3QS11_1_switch;            // JH05/1
+    SwitchState_t A3QS11_2_switch;            // JH05/2
+    SwitchState_t A3QS12_1_switch;            // JH06/1
+    SwitchState_t A3QS12_2_switch;            // JH06/2
+    SwitchState_t A3QS13_1_switch;            // JH07/1
+    SwitchState_t A3QS13_2_switch;            // JH07/2
+    SwitchState_t A3QS14_1_switch;            // JH08/1
+    SwitchState_t A3QS14_2_switch;            // JH08/2
+    SwitchState_t A3QS15_1_switch;            // JH09/1
+    SwitchState_t A3QS15_2_switch;            // JH09/2
+    SwitchState_t A3QS16_1_switch;            // JH10/1
+    SwitchState_t A3QS16_2_switch;            // JH10/2
+    SwitchState_t A3QS17_1_switch;            // JH11/1
+    SwitchState_t A3QS17_2_switch;            // JH11/2
+    SwitchState_t A3QS18_1_switch;            // JH12/1
+    SwitchState_t A3QS18_2_switch;            // JH12/2
 } SwitchStateList_t;
 
 // 故障恢复状态枚举
