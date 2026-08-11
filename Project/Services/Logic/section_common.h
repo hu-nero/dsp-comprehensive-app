@@ -71,6 +71,7 @@ typedef enum
     ALARM_QR1_STATE_ERR,      // QR1状态异常
     ALARM_QR2_STATE_ERR,      // QR2状态异常
     ALARM_QR3_STATE_ERR,      // 消磁QR3状态异常
+    ALARM_QR8_STATE_ERR,      // 消磁QR3状态异常
     ALARM_CABINET_SWITCH_MISMATCH,  // 柜体和开关不匹配
     ALARM_PWR_STATE_MISMATCH,       // 电源状态不匹配
     ALARM_HASCYCLE,                 // 柜体有回路
@@ -139,7 +140,8 @@ typedef enum
     DI_ID_A3QS17_1,            // JH11/1
     DI_ID_A3QS17_2,            // JH11/2
     DI_ID_A3QS18_1,            // JH12/1
-    DI_ID_A3QS18_2             // JH12/2
+    DI_ID_A3QS18_2,            // JH12/2
+    DI_ID_MAX                  // Max
 } DigitalInputType_t;
 
 // 按钮输出

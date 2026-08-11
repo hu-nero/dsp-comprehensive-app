@@ -130,6 +130,13 @@ typedef enum
 
 typedef struct
 {
+    AutoRecoverySubState_t degauss_sub_state;  // 消磁子状态
+    uint32_t degauss_start_time;               // 消磁开始时间
+    uint16_t degauss_delay_ms;                 // 消磁延时
+} DegaussState_t;
+
+typedef struct
+{
     CabinetState_t state_before_fault;         // 故障前状态
 
     uint16_t u16npr_old_code;                  // 上一周期的故障码
@@ -144,8 +151,8 @@ typedef struct
     CabinetState_t state;                  // 当前状态
     CabinetState_t target_state;           // 保存的目标状态
     bool emergency_stop_status;            // 急停状态
-    bool panel_remote_degauss_flag;        // 面板或者远端消磁标志
-    AutoRecoverySubState_t degauss_10s_sub_state;  // 自复位消磁子状态
+    bool panel_degauss_1_flag;             // 1号面板消磁标志
+    bool panel_degauss_2_flag;             // 2号面板消磁标志
     AutoRecoverySubState_t flt_degauss_sub_state;  // 自复位消磁子状态
     SwitchStateList_t switch_last;         // 所有开关指令
     SwitchStateList_t switch_list;         // 所有开关状态
@@ -153,6 +160,10 @@ typedef struct
     DemagnetizeState_t demagnetize_state;  // 消磁状态
     uint16_t demagnetize_counter;          // 消磁计数器（ms）
     uint32_t demagnetize_start_time;       // 消磁开始时间戳
+
+    // 面板消磁
+    DegaussState_t degauss1_10s_state;     // 1号消磁子状态
+    DegaussState_t degauss2_10s_state;     // 2号消磁子状态
 
     // 开关反馈等待相关状态
     SwitchFeedbackWaitState_t switch_feedback_wait_state;    // 反馈等待状态
@@ -169,9 +180,8 @@ typedef struct
     uint16_t fault_code;                                // 电源故障码
     bool parallel_request_sent;                         // 并网请求已发送标志
     uint32_t parallel_request_start;                    // 并网请求发送时间戳
-    uint32_t recovery_degauss_start_time;               // 自复位消磁开始时间
-    uint16_t recovery_degauss_delay_ms;                 // 自复位消磁延时
-
+    uint32_t recovery_degauss_start_time;               // 消磁开始时间
+    uint16_t recovery_degauss_delay_ms;                 // 消磁延时
     // 故障自动恢复专用上下文
     FaultAutoRecoveryContext_t fault_recovery_ctx;
 

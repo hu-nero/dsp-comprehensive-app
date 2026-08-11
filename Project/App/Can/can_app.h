@@ -11,6 +11,13 @@
 #include "SDK/Agent/Can/can_agent.h"
 #include "Services/Logic/section_cabinet.h"
 
+typedef struct {
+    uint16_t last_sample;
+    uint16_t stable_state;
+    uint16_t counter;
+    uint16_t is_first;
+} Debounce_t;
+
 typedef struct
 {
     uint16_t A3QF1TurnOnStatus;
