@@ -64,7 +64,7 @@ Uint16  Soft_Ver[STRING_NUM] =
 };
 
 // SWC0500-00-FPGA-35Q-C001
-Uint16  FPGA_Type_Ver[STRING_NUM] =
+Uint16  FPGA_Ver[STRING_NUM] =
 {
 	24,
 	('S'<<0 | 'W'<<8),

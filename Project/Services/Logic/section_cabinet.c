@@ -41,11 +41,11 @@ static ExecuteResult_t Cabinet_PanelDegauss2Procedure(CabinetContext_t* Context)
 static void Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteEmergencyProcedure(CabinetContext_t* Context);
-static ExecuteResult_t Cabinet_ExecuteConditionDegaussProcedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_Execute10sDegauss1Procedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_Execute10sDegauss2Procedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context);
-static ExecuteResult_t Cabinet_ExecuteLogicDegaussProcedure(CabinetContext_t* Context, uint16_t DelayMs);
+static ExecuteResult_t Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint16_t DelayMs);
+static ExecuteResult_t Cabinet_ExecuteLogicDegaussEnd(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteStandbyProcedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteSingleProcedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteParallelProcedure(CabinetContext_t* Context);
@@ -553,13 +553,22 @@ Cabinet_SwitchIsMatchShortMode(CabinetContext_t* Context)
     // QS1刀闸
     bool a3qs1_on = (Context->switch_list.A3QS1_switch == SWITCH_ON);
     bool a3k17_on = (Context->switch_list.A3K17_switch == SWITCH_ON);
+    // QS4刀闸
+    bool a3qs4_on = (Context->switch_list.A3QS4_switch == SWITCH_ON);
+    bool a3k19_on = (Context->switch_list.A3K19_switch == SWITCH_ON);
 
-    if ((a3qs1_on && a3k17_on) || (!a3qs1_on && !a3k17_on)) {
+    if ((a3qs1_on && a3k17_on) || (!a3qs1_on && !a3k17_on))
+    {
+        return false;
+    }
+    if ((a3qs4_on && a3k19_on) || (!a3qs4_on && !a3k19_on))
+    {
         return false;
     }
 
-    // 面板：必须在待机状态
-    if (Context->state != CABINET_STATE_STANDBY) {
+    // 回路：必须断开
+    if (Cabinet_HasCycle(Context))
+    {
         return false;
     }
 
@@ -931,7 +940,7 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
                         return;
                     }
 
-                    (void)Cabinet_ExecuteLogicDegaussProcedure(Context, SECTION_CONNECT_CIRCUIT_DEGAUSS_TIME);
+                    (void)Cabinet_ExecuteLogicDegaussStart(Context, SECTION_CONNECT_CIRCUIT_DEGAUSS_TIME);
                 }
                 // ② 待机->并机
                 else if (Context->target_state == CABINET_STATE_PARALLEL)
@@ -969,7 +978,7 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
                         return;
                     }
                     // 消磁
-                    (void)Cabinet_ExecuteLogicDegaussProcedure(Context, SECTION_CONNECT_CIRCUIT_DEGAUSS_TIME);
+                    (void)Cabinet_ExecuteLogicDegaussStart(Context, SECTION_CONNECT_CIRCUIT_DEGAUSS_TIME);
                 }
                 else
                 {
@@ -1011,7 +1020,7 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
                             Cabinet_ErrBranch(Context);
                             return;
                         }
-                        (void)Cabinet_ExecuteLogicDegaussProcedure(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
+                        (void)Cabinet_ExecuteLogicDegaussStart(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
                     }
                     else if (result == RESULT_WAIT)
                     {
@@ -1118,7 +1127,7 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
                     if (result == RESULT_SUCCESS)
                     {
                         // 消磁
-                        (void)Cabinet_ExecuteLogicDegaussProcedure(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
+                        (void)Cabinet_ExecuteLogicDegaussStart(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
                     }
                     else if (result == RESULT_WAIT)
                     {
@@ -1310,23 +1319,13 @@ Cabinet_ContinueAction(CabinetContext_t* Context)
                 // ① 待机->单机
                 if (Context->target_state == CABINET_STATE_SINGLE)
                 {
-                    // 断开消磁
-                    Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
-                    // 等待开关反馈
-                    demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 500, 50);
+                    demag_result = Cabinet_ExecuteLogicDegaussEnd(Context);
                     if (demag_result == RESULT_SUCCESS)
                     {
                         ;
                     }
-                    else if (demag_result == RESULT_WAIT)
-                    {
-                        return;
-                    }
                     else
                     {
-                        Context->demagnetize_state = DEMAGNETIZE_FAILED;
-                        // 根据状态进行回调
-                        Cabinet_ErrBranch(Context);
                         return;
                     }
 
@@ -1387,23 +1386,13 @@ Cabinet_ContinueAction(CabinetContext_t* Context)
                 // ② 待机->并机
                 else if (Context->target_state == CABINET_STATE_PARALLEL)
                 {
-                    // 断开消磁
-                    Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
-                    // 等待开关反馈
-                    demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 500, 50);
+                    demag_result = Cabinet_ExecuteLogicDegaussEnd(Context);
                     if (demag_result == RESULT_SUCCESS)
                     {
                         ;
                     }
-                    else if (demag_result == RESULT_WAIT)
-                    {
-                        return;
-                    }
                     else
                     {
-                        Context->demagnetize_state = DEMAGNETIZE_FAILED;
-                        // 根据状态进行回调
-                        Cabinet_ErrBranch(Context);
                         return;
                     }
 
@@ -1443,30 +1432,13 @@ Cabinet_ContinueAction(CabinetContext_t* Context)
                 // ⑤ 单机->待机
                 if (Context->target_state == CABINET_STATE_STANDBY)
                 {
-                    // 断开消磁
-                    Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
-                    // 等待开关反馈
-                    demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 500, 50);
+                    demag_result = Cabinet_ExecuteLogicDegaussEnd(Context);
                     if (demag_result == RESULT_SUCCESS)
                     {
-                        // 设置旋钮状态
-                        Context->switch_list.single_switch = SWITCH_OFF;
-                        Context->switch_list.bus1_switch = SWITCH_OFF;
-                        // 设置区段柜状态
-                        Context->demagnetize_state = DEMAGNETIZE_IDLE;
-                        Context->state = CABINET_STATE_STANDBY;
-                        Context->target_state = CABINET_STATE_INVALID;
-                    }
-                    else if (demag_result == RESULT_WAIT)
-                    {
-                        return;
+                        ;
                     }
                     else
                     {
-                        Context->demagnetize_state = DEMAGNETIZE_FAILED;
-                        Context->target_state = CABINET_STATE_INVALID;
-                        // 根据状态进行回调
-                        Cabinet_ErrBranch(Context);
                         return;
                     }
                 }
@@ -1481,36 +1453,13 @@ Cabinet_ContinueAction(CabinetContext_t* Context)
                 // ⑦ 并机->待机
                 if (Context->target_state == CABINET_STATE_STANDBY)
                 {
-                    // 断开消磁
-                    Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
-                    // 等待开关反馈
-                    demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 500, 50);
+                    demag_result = Cabinet_ExecuteLogicDegaussEnd(Context);
                     if (demag_result == RESULT_SUCCESS)
                     {
-                        if (CAN_Adapter_GetAvoidOverdrive())
-                        {
-                            // 退过激
-                            CAN_Adapter_SetAvoidOverdrive(0);
-                        }
-                        // 设置旋钮状态
-                        Context->switch_list.single_switch = SWITCH_OFF;
-                        Context->switch_list.bus1_switch = SWITCH_OFF;
-                        // 设置区段柜状态
-                        Context->demagnetize_state = DEMAGNETIZE_IDLE;
-                        Context->state = CABINET_STATE_STANDBY;
-                        Context->target_state = CABINET_STATE_INVALID;
-                        return;
-                    }
-                    else if (demag_result == RESULT_WAIT)
-                    {
-                        return;
+                        ;
                     }
                     else
                     {
-                        Context->demagnetize_state = DEMAGNETIZE_FAILED;
-                        Context->target_state = CABINET_STATE_INVALID;
-                        // 根据状态进行回调
-                        Cabinet_ErrBranch(Context);
                         return;
                     }
                 }
@@ -2509,7 +2458,7 @@ Cabinet_Execute10sDegauss1Procedure(CabinetContext_t* Context)
                 res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_ON, 3500, 500, 50);
                 if (res == RESULT_SUCCESS)
                 {
-                    Context->degauss1_10s_state.degauss_delay_ms = 100000;
+                    Context->degauss1_10s_state.degauss_delay_ms = 10000;
                     Context->degauss1_10s_state.degauss_start_time = hal_timer_get_timestamp();
                     Context->degauss1_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_WAIT;
                 }
@@ -2597,7 +2546,7 @@ Cabinet_Execute10sDegauss2Procedure(CabinetContext_t* Context)
                 res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_ON, 3500, 500, 50);
                 if (res == RESULT_SUCCESS)
                 {
-                    Context->degauss2_10s_state.degauss_delay_ms = 100000;
+                    Context->degauss2_10s_state.degauss_delay_ms = 10000;
                     Context->degauss2_10s_state.degauss_start_time = hal_timer_get_timestamp();
                     Context->degauss2_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_WAIT;
                 }
@@ -3097,48 +3046,136 @@ Cabinet_ExecuteDegaussAction(CabinetContext_t* Context, uint16_t DelayMs)
     }
 }
 
-// 执行消磁流程
 static ExecuteResult_t
-Cabinet_ExecuteLogicDegaussProcedure(CabinetContext_t* Context, uint16_t DelayMs)
+Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint16_t DelayMs)
 {
-	ExecuteResult_t demag_result;
-    // 启动消磁流程
-    if (Context->switch_control)
+    static bool qr3_started = false;
+    static bool qr8_started = false;
+    ExecuteResult_t demag_result;
+    bool need_qr3 = (Context->switch_list.A3QS1_switch == SWITCH_ON) &&
+                    (Context->switch_list.A3K17_switch == SWITCH_OFF);
+    bool need_qr8 = (Context->switch_list.A3QS4_switch == SWITCH_ON) &&
+                    (Context->switch_list.A3K19_switch == SWITCH_OFF);
+
+    // 至少有一路需要消磁
+    if (!need_qr3 && !need_qr8)
+    {
+        Context->demagnetize_state = DEMAGNETIZE_FAILED;
+        Cabinet_SetAlarm(Context, ALARM_QSx_STATE_ERR, "A3QSx switch state error");
+        Cabinet_ErrBranch(Context);
+        qr3_started = false;
+        qr8_started = false;
+        return RESULT_FAILED;
+    }
+
+    // 1号消磁
+    if (need_qr3 && !qr3_started)
     {
         Context->switch_control(DO_ID_A3QR3, SWITCH_ON);
-        // 等待开关反馈
         demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_ON, 3500, 500, 50);
-        if (demag_result == RESULT_SUCCESS)
-        {
-            // 消磁命令执行成功，开始等待
-            Context->demagnetize_state = DEMAGNETIZE_WAITING;
-            Context->demagnetize_counter = DelayMs;  // 存储延迟毫秒数
-            Context->demagnetize_start_time = hal_timer_get_timestamp();  // 记录开始时间
-            return RESULT_SUCCESS;
-        }
-        else if (demag_result == RESULT_WAIT)
+        if (demag_result == RESULT_WAIT)
         {
             return demag_result;
         }
-        else
+        else if (demag_result != RESULT_SUCCESS)
         {
-            // 消磁命令执行失败
             Context->demagnetize_state = DEMAGNETIZE_FAILED;
-            Cabinet_SetAlarm(Context, ALARM_QR3_STATE_ERR, "Demagnetize command failed");
-            // 根据状态进行回调
+            Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
+            Cabinet_SetAlarm(Context, ALARM_QR3_STATE_ERR, "QR3 switch feedback failed");
+            Cabinet_ErrBranch(Context);
+            qr3_started = false;
+            qr8_started = false;
+            return RESULT_FAILED;
+        }
+        qr3_started = true;
+    }
+
+    // 2号消磁
+    if (need_qr8 && !qr8_started)
+    {
+        Context->switch_control(DO_ID_A3QR8, SWITCH_ON);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_ON, 3500, 500, 50);
+        if (demag_result == RESULT_WAIT)
+        {
+            return demag_result;
+        }
+        else if (demag_result != RESULT_SUCCESS)
+        {
+            Context->demagnetize_state = DEMAGNETIZE_FAILED;
+            Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
+            Cabinet_SetAlarm(Context, ALARM_QR8_STATE_ERR, "QR8 switch feedback failed");
+            Cabinet_ErrBranch(Context);
+            qr3_started = false;
+            qr8_started = false;
+            return RESULT_FAILED;
+        }
+        qr8_started = true;
+    }
+
+    // 所有需要的路都已成功启动
+    Context->demagnetize_state = DEMAGNETIZE_WAITING;
+    Context->demagnetize_counter = DelayMs;
+    Context->demagnetize_start_time = hal_timer_get_timestamp();
+    qr3_started = false;
+    qr8_started = false;
+    return RESULT_SUCCESS;
+}
+
+static ExecuteResult_t
+Cabinet_ExecuteLogicDegaussEnd(CabinetContext_t* Context)
+{
+    ExecuteResult_t demag_result;
+    bool need_qr3 = (Context->switch_list.A3QS1_switch == SWITCH_ON) &&
+                    (Context->switch_list.A3K17_switch == SWITCH_OFF);
+    bool need_qr8 = (Context->switch_list.A3QS4_switch == SWITCH_ON) &&
+                    (Context->switch_list.A3K19_switch == SWITCH_OFF);
+
+    // 至少有一路需要断开消磁
+    if (!need_qr3 && !need_qr8)
+    {
+        Context->demagnetize_state = DEMAGNETIZE_FAILED;
+        Cabinet_SetAlarm(Context, ALARM_QSx_STATE_ERR, "A3QSx switch state error");
+        Cabinet_ErrBranch(Context);
+        return RESULT_FAILED;
+    }
+
+    // 1号消磁QR3断开
+    if (need_qr3)
+    {
+        Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 500, 50);
+        if (demag_result == RESULT_WAIT)
+        {
+            return demag_result;
+        }
+        else if (demag_result != RESULT_SUCCESS)
+        {
+            Context->demagnetize_state = DEMAGNETIZE_FAILED;
+            Cabinet_SetAlarm(Context, ALARM_QR3_STATE_ERR, "QR3 switch deassert feedback failed");
             Cabinet_ErrBranch(Context);
             return RESULT_FAILED;
         }
     }
-    else
+
+    // 2号消磁QR8断开
+    if (need_qr8)
     {
-        // 消磁命令执行失败
-        Context->demagnetize_state = DEMAGNETIZE_FAILED;
-        Cabinet_SetAlarm(Context, ALARM_QR3_STATE_ERR, "Demagnetize command failed");
-        // 根据状态进行回调
-        Cabinet_ErrBranch(Context);
-        return RESULT_FAILED;
+        Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_OFF, 3500, 500, 50);
+        if (demag_result == RESULT_WAIT)
+        {
+            return demag_result;
+        }
+        else if (demag_result != RESULT_SUCCESS)
+        {
+            Context->demagnetize_state = DEMAGNETIZE_FAILED;
+            Cabinet_SetAlarm(Context, ALARM_QR8_STATE_ERR, "QR8 switch deassert feedback failed");
+            Cabinet_ErrBranch(Context);
+            return RESULT_FAILED;
+        }
     }
+
+    return RESULT_SUCCESS;
 }
 
 // 执行待机流程

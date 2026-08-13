@@ -164,6 +164,7 @@ void main(void)
 			/*CtrlCnt_LedTogg = 0;*/
 			/*IO_DSPLED_TOG;*/
 			/*GetFlowRate_Calc();*/
+            /*CPLDSWVerRead();*/
             /*MotorFreq_1_FpgaScan();*/
             /*MotorFreq_2_FpgaScan();*/
 		/*}*/
