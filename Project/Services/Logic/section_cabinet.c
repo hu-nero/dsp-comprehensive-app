@@ -413,6 +413,12 @@ Cabinet_SetCabinetReset(CabinetContext_t* Context)
     memset(UabOut_HalfMemory, 0, sizeof(UabOut_HalfMemory));
     memset(UbcOut_HalfMemory, 0, sizeof(UbcOut_HalfMemory));
     memset(UcaOut_HalfMemory, 0, sizeof(UcaOut_HalfMemory));
+    memset(UaOut2_HalfMemory, 0, sizeof(UaOut2_HalfMemory));
+    memset(UbOut2_HalfMemory, 0, sizeof(UbOut2_HalfMemory));
+    memset(UcOut2_HalfMemory, 0, sizeof(UcOut2_HalfMemory));
+    memset(UabOut2_HalfMemory, 0, sizeof(UabOut2_HalfMemory));
+    memset(UbcOut2_HalfMemory, 0, sizeof(UbcOut2_HalfMemory));
+    memset(UcaOut2_HalfMemory, 0, sizeof(UcaOut2_HalfMemory));
     IaPar_rms = 0;
     IbPar_rms = 0;
     IcPar_rms = 0;
@@ -422,9 +428,15 @@ Cabinet_SetCabinetReset(CabinetContext_t* Context)
     UaOut_rms = 0;
     UbOut_rms = 0;
     UcOut_rms = 0;
+    UaOut2_rms = 0;
+    UbOut2_rms = 0;
+    UcOut2_rms = 0;
     UabOut_rms = 0;
     UbcOut_rms = 0;
     UcaOut_rms = 0;
+    UabOut2_rms = 0;
+    UbcOut2_rms = 0;
+    UcaOut2_rms = 0;
     IaPar_rmsf = 0;
     IbPar_rmsf = 0;
     IcPar_rmsf = 0;
@@ -434,17 +446,29 @@ Cabinet_SetCabinetReset(CabinetContext_t* Context)
     UaOut_rmsf = 0;
     UbOut_rmsf = 0;
     UcOut_rmsf = 0;
+    UaOut2_rmsf = 0;
+    UbOut2_rmsf = 0;
+    UcOut2_rmsf = 0;
     UabOut_rmsf = 0;
     UbcOut_rmsf = 0;
     UcaOut_rmsf = 0;
+    UabOut2_rmsf = 0;
+    UbcOut2_rmsf = 0;
+    UcaOut2_rmsf = 0;
     P_Sys = 0;
     Q_Sys = 0;
     S_Sys = 0;
     PF_Sys = 0;
+    P_Sys2 = 0;
+    Q_Sys2 = 0;
+    S_Sys2 = 0;
+    PF_Sys2 = 0;
     clear_sample_count = 0;
     clear_sample_flag = 0;
     memset(P_inst_buf, 0, sizeof(P_inst_buf));
     memset(Q_inst_buf, 0, sizeof(Q_inst_buf));
+    memset(P_inst2_buf, 0, sizeof(P_inst2_buf));
+    memset(Q_inst2_buf, 0, sizeof(Q_inst2_buf));
     pwr_buf_idx = 0;
 }
 

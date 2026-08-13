@@ -42,6 +42,8 @@ extern long IaPar, IbPar, IcPar;
 extern long IaOvh, IbOvh, IcOvh;
 extern long UaOut, UbOut, UcOut;
 extern long UabOut, UbcOut, UcaOut;
+extern long UaOut2, UbOut2, UcOut2;
+extern long UabOut2, UbcOut2, UcaOut2;
 extern float FpgaMotorFreq;
 
 extern float UabSl_rmsf, UbcSl_rmsf, UcaSl_rmsf;
@@ -50,8 +52,8 @@ extern float IaPar_rmsf, IbPar_rmsf, IcPar_rmsf;
 extern float IaOvh_rmsf, IbOvh_rmsf, IcOvh_rmsf;
 extern float UaOut_rmsf, UbOut_rmsf, UcOut_rmsf;
 extern float UabOut_rmsf, UbcOut_rmsf, UcaOut_rmsf;
-extern float P_Workf, Q_Workf, S_Workf;
-extern float P_Ovhf, Q_Ovhf, S_Ovhf;
+extern float UaOut2_rmsf, UbOut2_rmsf, UcOut2_rmsf;
+extern float UabOut2_rmsf, UbcOut2_rmsf, UcaOut2_rmsf;
 extern float IaOut_rmsf, IbOut_rmsf, IcOut_rmsf;
 
 extern long UabSl_rms, UbcSl_rms, UcaSl_rms;
@@ -60,12 +62,41 @@ extern long IaPar_rms, IbPar_rms, IcPar_rms;
 extern long IaOvh_rms, IbOvh_rms, IcOvh_rms;
 extern long UaOut_rms, UbOut_rms, UcOut_rms;
 extern long UabOut_rms, UbcOut_rms, UcaOut_rms;
+extern long UaOut2_rms, UbOut2_rms, UcOut2_rms;
+extern long UabOut2_rms, UbcOut2_rms, UcaOut2_rms;
 
 extern float P_Work, Q_Work, S_Work, PF_Work;
 extern float P_Ovh, Q_Ovh, S_Ovh, PF_Ovh;
 extern float P_Sys, Q_Sys, S_Sys, PF_Sys;
+extern float P_Work2, Q_Work2, S_Work2, PF_Work2;
+extern float P_Ovh2, Q_Ovh2, S_Ovh2, PF_Ovh2;
+extern float P_Sys2, Q_Sys2, S_Sys2, PF_Sys2;
 
 extern int Flag_RmsBufFull;
+extern long UabSl_HalfMemory[12], UbcSl_HalfMemory[12], UcaSl_HalfMemory[12];
+extern long UabPar_HalfMemory[12], UbcPar_HalfMemory[12], UcaPar_HalfMemory[12];
+extern long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12];
+extern long IaOvh_HalfMemory[12], IbOvh_HalfMemory[12], IcOvh_HalfMemory[12];
+extern long UaOut_HalfMemory[12], UbOut_HalfMemory[12], UcOut_HalfMemory[12];
+extern long UabOut_HalfMemory[12], UbcOut_HalfMemory[12], UcaOut_HalfMemory[12];
+extern long UaOut2_HalfMemory[12], UbOut2_HalfMemory[12], UcOut2_HalfMemory[12];
+extern long UabOut2_HalfMemory[12], UbcOut2_HalfMemory[12], UcaOut2_HalfMemory[12];
+
+extern long long P_inst_buf[12];
+extern long long Q_inst_buf[12];
+extern long long P_sum;
+extern long long Q_sum;
+extern int   pwr_buf_idx;
+
+extern long long P_inst2_buf[12];
+extern long long Q_inst2_buf[12];
+extern long long P_sum2;
+extern long long Q_sum2;
+extern int   pwr_buf_idx2;
+
+extern unsigned int clear_sample_count;
+extern unsigned int clear_sample_flag;
+extern unsigned int flag_EPWM1_INT_Underflow;
 
 extern unsigned int AlmCnt_UnderVolt_Phase;
 extern unsigned int AlmCntThr_UnderVolt_Phase;
@@ -145,22 +176,6 @@ extern float Auto_Restarttime_Para_Request;
 extern float Auto_SingParaConv_Time;
 extern unsigned int PS_Monitor_ID;
 extern float FltCnt_P_Sys_WorkMode;
-
-extern long UabSl_HalfMemory[12], UbcSl_HalfMemory[12], UcaSl_HalfMemory[12];
-extern long UabPar_HalfMemory[12], UbcPar_HalfMemory[12], UcaPar_HalfMemory[12];
-extern long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12];
-extern long IaOvh_HalfMemory[12], IbOvh_HalfMemory[12], IcOvh_HalfMemory[12];
-extern long UaOut_HalfMemory[12], UbOut_HalfMemory[12], UcOut_HalfMemory[12];
-extern long UabOut_HalfMemory[12], UbcOut_HalfMemory[12], UcaOut_HalfMemory[12];
-
-extern long long P_inst_buf[12];
-extern long long Q_inst_buf[12];
-extern long long P_sum;
-extern long long Q_sum;
-extern int   pwr_buf_idx;
-extern unsigned int clear_sample_count;
-extern unsigned int clear_sample_flag;
-extern unsigned int flag_EPWM1_INT_Underflow;
 ////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////

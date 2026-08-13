@@ -20,6 +20,8 @@ long IaPar=0, IbPar=0, IcPar=0;
 long IaOvh=0, IbOvh=0, IcOvh=0;
 long UaOut=0, UbOut=0, UcOut=0;
 long UabOut=0, UbcOut, UcaOut=0;
+long UaOut2=0, UbOut2=0, UcOut2=0;
+long UabOut2=0, UbcOut2, UcaOut2=0;
 float FpgaMotorFreq=0;
 
 float UabSl_rmsf=0, UbcSl_rmsf=0, UcaSl_rmsf=0;
@@ -28,8 +30,8 @@ float IaPar_rmsf=0, IbPar_rmsf=0, IcPar_rmsf=0;
 float IaOvh_rmsf=0, IbOvh_rmsf=0, IcOvh_rmsf=0;
 float UaOut_rmsf=0, UbOut_rmsf=0, UcOut_rmsf=0;
 float UabOut_rmsf=0, UbcOut_rmsf=0, UcaOut_rmsf=0;
-float P_Workf=0, Q_Workf=0, S_Workf=0;
-float P_Ovhf=0, Q_Ovhf=0, S_Ovhf=0;
+float UaOut2_rmsf=0, UbOut2_rmsf=0, UcOut2_rmsf=0;
+float UabOut2_rmsf=0, UbcOut2_rmsf=0, UcaOut2_rmsf=0;
 float IaOut_rmsf=0, IbOut_rmsf=0, IcOut_rmsf=0;
 
 long UabSl_rms=0, UbcSl_rms=0, UcaSl_rms=0;
@@ -38,10 +40,15 @@ long IaPar_rms=0, IbPar_rms=0, IcPar_rms=0;
 long IaOvh_rms=0, IbOvh_rms=0, IcOvh_rms=0;
 long UaOut_rms=0, UbOut_rms=0, UcOut_rms=0;
 long UabOut_rms=0, UbcOut_rms=0, UcaOut_rms=0;
+long UaOut2_rms=0, UbOut2_rms=0, UcOut2_rms=0;
+long UabOut2_rms=0, UbcOut2_rms=0, UcaOut2_rms=0;
 
 float P_Work=0, Q_Work=0, S_Work=0, PF_Work=0;
 float P_Ovh=0, Q_Ovh=0, S_Ovh=0, PF_Ovh=0;
 float P_Sys=0, Q_Sys=0, S_Sys=0, PF_Sys=0;
+float P_Work2=0, Q_Work2=0, S_Work2=0, PF_Work2=0;
+float P_Ovh2=0, Q_Ovh2=0, S_Ovh2=0, PF_Ovh2=0;
+float P_Sys2=0, Q_Sys2=0, S_Sys2=0, PF_Sys2=0;
 
 int Flag_RmsBufFull=0;
 long UabSl_HalfMemory[12], UbcSl_HalfMemory[12], UcaSl_HalfMemory[12];
@@ -50,12 +57,20 @@ long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12];
 long IaOvh_HalfMemory[12], IbOvh_HalfMemory[12], IcOvh_HalfMemory[12];
 long UaOut_HalfMemory[12], UbOut_HalfMemory[12], UcOut_HalfMemory[12];
 long UabOut_HalfMemory[12], UbcOut_HalfMemory[12]={0}, UcaOut_HalfMemory[12];
+long UaOut2_HalfMemory[12], UbOut2_HalfMemory[12], UcOut2_HalfMemory[12];
+long UabOut2_HalfMemory[12], UbcOut2_HalfMemory[12]={0}, UcaOut2_HalfMemory[12];
 
 long long P_inst_buf[12] = {0};
 long long Q_inst_buf[12] = {0};
 long long P_sum = 0.0;
 long long Q_sum = 0.0;
 int   pwr_buf_idx = 0;
+
+long long P_inst2_buf[12] = {0};
+long long Q_inst2_buf[12] = {0};
+long long P_sum2 = 0.0;
+long long Q_sum2 = 0.0;
+int   pwr_buf_idx2 = 0;
 unsigned int clear_sample_count;
 unsigned int clear_sample_flag;
 unsigned int flag_EPWM1_INT_Underflow=0;
@@ -797,12 +812,20 @@ void variable_init(void)
     memset(UabOut_HalfMemory, 0, sizeof(UabOut_HalfMemory));
     memset(UbcOut_HalfMemory, 0, sizeof(UbcOut_HalfMemory));
     memset(UcaOut_HalfMemory, 0, sizeof(UcaOut_HalfMemory));
+    memset(UaOut2_HalfMemory, 0, sizeof(UaOut2_HalfMemory));
+    memset(UbOut2_HalfMemory, 0, sizeof(UbOut2_HalfMemory));
+    memset(UcOut2_HalfMemory, 0, sizeof(UcOut2_HalfMemory));
+    memset(UabOut2_HalfMemory, 0, sizeof(UabOut2_HalfMemory));
+    memset(UbcOut2_HalfMemory, 0, sizeof(UbcOut2_HalfMemory));
+    memset(UcaOut2_HalfMemory, 0, sizeof(UcaOut2_HalfMemory));
     UabSl_rms=0; UbcSl_rms=0; UcaSl_rms=0;
     UabPar_rms=0; UbcPar_rms=0; UcaPar_rms=0;
     IaPar_rms=0; IbPar_rms=0; IcPar_rms=0;
     IaOvh_rms=0; IbOvh_rms=0; IcOvh_rms=0;
     UaOut_rms=0; UbOut_rms=0; UcOut_rms=0;
     UabOut_rms=0; UbcOut_rms=0; UcaOut_rms=0;
+    UaOut2_rms=0; UbOut2_rms=0; UcOut2_rms=0;
+    UabOut2_rms=0; UbcOut2_rms=0; UcaOut2_rms=0;
 
     UabSl_rmsf=0; UbcSl_rmsf=0; UcaSl_rmsf=0;
     UabPar_rmsf=0; UbcPar_rmsf=0; UcaPar_rmsf=0;
@@ -810,10 +833,18 @@ void variable_init(void)
     IaOvh_rmsf=0; IbOvh_rmsf=0; IcOvh_rmsf=0;
     UaOut_rmsf=0; UbOut_rmsf=0; UcOut_rmsf=0;
     UabOut_rmsf=0; UbcOut_rmsf=0; UcaOut_rmsf=0;
+    UaOut2_rmsf=0; UbOut2_rmsf=0; UcOut2_rmsf=0;
+    UabOut2_rmsf=0; UbcOut2_rmsf=0; UcaOut2_rmsf=0;
     P_Work = 0.0;
     Q_Work = 0.0;
+    S_Work = 0.0;
     P_sum  = 0.0;
     Q_sum  = 0.0;
+    P_Work2 = 0.0;
+    Q_Work2 = 0.0;
+    S_Work2 = 0.0;
+    P_sum2  = 0.0;
+    Q_sum2  = 0.0;
     clear_sample_count = 0;
     clear_sample_flag = 0;
     memset(P_inst_buf, 0, sizeof(P_inst_buf));

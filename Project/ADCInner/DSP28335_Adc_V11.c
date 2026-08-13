@@ -5,7 +5,12 @@
 #include "Xintf\Custom_Xintf_ADC&IO.H"
 
 /**************************************************************************/
+// 系数 = 3.0/4095 * 280.20533333333 = 0.20527863248
+// 偏置 = 1.5 * 280.20533333333 = 420.308
+#define AD_TO_Vol(ad)  ((ad) * 0.20527863248f - 420.308f)
+/**************************************************************************/
 float Cal_ADReg2Vol(int ADReg);
+void Cal_AD_Load2Vol(int UaADValue, int UbADValue, int UcADValue);
 float Cal_NTC_Volt2R(float Vsamp);
 
 float Cal_NTC5K_R2Temp(float R);
@@ -56,16 +61,18 @@ void InitAdc(void)
 	AdcRegs.ADCTRL1.bit.CONT_RUN=0;//.CONT_RUN = 0;       // Start-stop mode
 	AdcRegs.ADCTRL2.bit.EPWM_SOCA_SEQ1=1;
 	AdcRegs.ADCTRL2.bit.EPWM_SOCB_SEQ2=1;
-	AdcRegs.ADCMAXCONV.bit.MAX_CONV1 = 0x00F;  // convert and store in 8 results registers
+	AdcRegs.ADCMAXCONV.bit.MAX_CONV1 = 0x007;  // convert and store in 8 results registers
 	AdcRegs.ADCCHSELSEQ1.all = 0x3210;
 	AdcRegs.ADCCHSELSEQ2.all = 0x7654;
-	AdcRegs.ADCCHSELSEQ3.all = 0xBA98;
-	AdcRegs.ADCCHSELSEQ4.all = 0xFEDC;
+    AdcRegs.ADCCHSELSEQ3.all = 0x0000;
+    AdcRegs.ADCCHSELSEQ4.all = 0x0000;
+    /*AdcRegs.ADCCHSELSEQ3.all = 0xBA98;*/
+    /*AdcRegs.ADCCHSELSEQ4.all = 0xFEDC;*/
 }
 /**************************************************************************************/
 void Inner_ADCScan(void)
 {
-	int i;
+//	int i;
 	
 	/////////////////////////////////////////////////////
 	if(AdcRegs.ADCST.bit.INT_SEQ1)
@@ -75,55 +82,57 @@ void Inner_ADCScan(void)
 		InterADValue[0]  = ((AdcRegs.ADCRESULT0>>4));
 		InterADValue[1]  = ((AdcRegs.ADCRESULT1>>4));
 		InterADValue[2]  = ((AdcRegs.ADCRESULT2>>4));
-		InterADValue[3]  = ((AdcRegs.ADCRESULT3>>4));
-		InterADValue[4]  = ((AdcRegs.ADCRESULT4>>4));
+		InterADValue[3]  = ((AdcRegs.ADCRESULT3>>4)); // Ub
+		InterADValue[4]  = ((AdcRegs.ADCRESULT4>>4)); // Ua
 		InterADValue[5]  = ((AdcRegs.ADCRESULT5>>4));
-		InterADValue[6]  = ((AdcRegs.ADCRESULT6>>4));
+		InterADValue[6]  = ((AdcRegs.ADCRESULT6>>4)); // Uc
 		InterADValue[7]  = ((AdcRegs.ADCRESULT7>>4)); //cd4067 sel
-		InterADValue[8]  = ((AdcRegs.ADCRESULT8>>4));
-		InterADValue[9]  = ((AdcRegs.ADCRESULT9>>4));
-		InterADValue[10] = ((AdcRegs.ADCRESULT10>>4));
-		InterADValue[11] = ((AdcRegs.ADCRESULT11>>4));
-		InterADValue[12] = ((AdcRegs.ADCRESULT12>>4));
-		InterADValue[13] = ((AdcRegs.ADCRESULT13>>4));
-		InterADValue[14] = ((AdcRegs.ADCRESULT14>>4));
-		InterADValue[15] = ((AdcRegs.ADCRESULT15>>4));
-		(void)NTC_temp[0];
+		/*InterADValue[8]  = ((AdcRegs.ADCRESULT8>>4));*/
+		/*InterADValue[9]  = ((AdcRegs.ADCRESULT9>>4));*/
+		/*InterADValue[10] = ((AdcRegs.ADCRESULT10>>4));*/
+		/*InterADValue[11] = ((AdcRegs.ADCRESULT11>>4));*/
+		/*InterADValue[12] = ((AdcRegs.ADCRESULT12>>4));*/
+		/*InterADValue[13] = ((AdcRegs.ADCRESULT13>>4));*/
+		/*InterADValue[14] = ((AdcRegs.ADCRESULT14>>4));*/
+		/*InterADValue[15] = ((AdcRegs.ADCRESULT15>>4));*/
+		/*(void)NTC_temp[0];*/
 		AdcRegs.ADCTRL2.bit.RST_SEQ1 = 1;
 		AdcRegs.ADCST.bit.INT_SEQ1_CLR = 1;
+        // 内部AD计算负载2电压
+        Cal_AD_Load2Vol(InterADValue[4], InterADValue[3], InterADValue[6]);
 	}
 /////////////////////////////////////////////////////
 	// CD4067 select adc chx
 
-	NTC_temp[FPGACD4067_SelFlag] = InterADValue[7];
-	FPGACD4067_SelFlag ++;
-	if(FPGACD4067_SelFlag > 5)
-	{
-		FPGACD4067_SelFlag = 0;
-	}
-	FPGAWTSELTEMP = FPGACD4067_SelFlag;
+	//NTC_temp[FPGACD4067_SelFlag] = InterADValue[7];
+	//FPGACD4067_SelFlag ++;
+	//if(FPGACD4067_SelFlag > 5)
+	//{
+	//	FPGACD4067_SelFlag = 0;
+	//}
+	//FPGAWTSELTEMP = FPGACD4067_SelFlag;
 
-	for(i=0; i<6; i++)
-	{
-		NTC_tempf[i] = ((long)NTC_tempf[i]*7 + NTC_temp[i]) >> 3;
-		VolSample[i] = Cal_ADReg2Vol(NTC_tempf[i]);
+	//for(i=0; i<6; i++)
+	//{
+	//	NTC_tempf[i] = ((long)NTC_tempf[i]*7 + NTC_temp[i]) >> 3;
+	//	VolSample[i] = Cal_ADReg2Vol(NTC_tempf[i]);
 
-		if(i<2)
-		{
-			ResSample[i] = Cal_NTC_Volt2R(VolSample[i]);
-			TemprCalc[i] = Cal_NTC5K_R2Temp(ResSample[i]);
-		}
-		else
-		{
-			TemprCalc[i] = Cal_PT100_Volt2Temp(VolSample[i]);
-		}
-	}
+	//	if(i<2)
+	//	{
+	//		ResSample[i] = Cal_NTC_Volt2R(VolSample[i]);
+	//		TemprCalc[i] = Cal_NTC5K_R2Temp(ResSample[i]);
+	//	}
+	//	else
+	//	{
+	//		TemprCalc[i] = Cal_PT100_Volt2Temp(VolSample[i]);
+	//	}
+	//}
 
-	Temp_IgbtL = TemprCalc[0]; //NTCL
-	Temp_IgbtH = TemprCalc[1]; //NTCH
-	Temp_TransIn = TemprCalc[2];  //PT1
-	Temp_ReactIn = TemprCalc[3]; //PT2
-	Temp_ReactOut = TemprCalc[4]; //PT3
+	//Temp_IgbtL = TemprCalc[0]; //NTCL
+	//Temp_IgbtH = TemprCalc[1]; //NTCH
+	//Temp_TransIn = TemprCalc[2];  //PT1
+	//Temp_ReactIn = TemprCalc[3]; //PT2
+	//Temp_ReactOut = TemprCalc[4]; //PT3
 }
 /******************************************************************************************/
 float Cal_ADReg2Vol(int ADReg)
@@ -131,6 +140,16 @@ float Cal_ADReg2Vol(int ADReg)
 	float Vsamp;
 	Vsamp = ADReg *3.0 /4095;
 	return Vsamp;
+}
+
+void Cal_AD_Load2Vol(int UaADValue, int UbADValue, int UcADValue)
+{
+    UaOut2 = AD_TO_Vol(UaADValue);
+    UbOut2 = AD_TO_Vol(UbADValue);
+    UcOut2 = AD_TO_Vol(UcADValue);
+	UabOut2 = UaOut2 - UbOut2;
+	UbcOut2 = UbOut2 - UcOut2;
+	UcaOut2 = UcOut2 - UaOut2;
 }
 
 float Cal_NTC_Volt2R(float Vsamp)

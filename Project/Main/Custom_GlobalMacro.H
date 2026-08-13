@@ -77,7 +77,9 @@ union NPR_Status_Word2_Type
 		unsigned DgssQS3:	1;
 		unsigned DgssKM1:	1;
 		unsigned DgssKM2:	1;
-		unsigned Rsvd:		3;
+		unsigned WorkLp2QS4:1;
+		unsigned CheckLp2QS4:1;
+		unsigned Rsvd:		1;
 		unsigned ComSync:	1;
 		unsigned ComPwr:	1;
 		unsigned ComHMI:	1;

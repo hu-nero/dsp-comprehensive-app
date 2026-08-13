@@ -188,7 +188,6 @@ void main(void)
 			/*SysCnt_1msOld = SysCnt_1ms;*/
             /*CAN_App_MainLoop();*/
 			/*IO_Scan();*/
-			/*Inner_ADCScan();*/
 			/*CalImbalance();*/
 			/*FunResetAct();*/
 			/*RemCommVarRemap();*/
@@ -430,6 +429,8 @@ void FunStatusUpdate(void)
 	MainSta2Word.DataBit.ParaQF2 = IO_ParaQF2_Feed;
 	MainSta2Word.DataBit.WorkLpQS1 = IO_WorkLpQS1_Feed;
 	MainSta2Word.DataBit.CheckLpQS1 = IO_CheckLpQS1_Feed;
+	MainSta2Word.DataBit.WorkLp2QS4 = IO_WorkLp2QS4_Feed;
+	MainSta2Word.DataBit.CheckLp2QS4 = IO_CheckLp2QS4_Feed;
 	MainSta2Word.DataBit.CompCapQS2 = IO_CompCapQS2_Feed;
 	MainStusWord.DataBit.PwrUps = IO_PwrUps_Feed;
 	MainStusWord.DataBit.PwrGrid = IO_PwrGrid_Feed;
@@ -1302,6 +1303,14 @@ void GetVoltCurr(void)
     UbcOut_rms -= ABS(UbcOut_HalfMemory[SysCnt_10msRmsCalc]);
     UcaOut_rms -= ABS(UcaOut_HalfMemory[SysCnt_10msRmsCalc]);
 
+    UaOut2_rms -= ABS(UaOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UbOut2_rms -= ABS(UbOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UcOut2_rms -= ABS(UcOut2_HalfMemory[SysCnt_10msRmsCalc]);
+
+    UabOut2_rms -= ABS(UabOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UbcOut2_rms -= ABS(UbcOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UcaOut2_rms -= ABS(UcaOut2_HalfMemory[SysCnt_10msRmsCalc]);
+
     UabSl_HalfMemory[SysCnt_10msRmsCalc] = UabSl;
     UbcSl_HalfMemory[SysCnt_10msRmsCalc] = UbcSl;
     UcaSl_HalfMemory[SysCnt_10msRmsCalc] = UcaSl;
@@ -1325,6 +1334,14 @@ void GetVoltCurr(void)
     UabOut_HalfMemory[SysCnt_10msRmsCalc] = UabOut;
     UbcOut_HalfMemory[SysCnt_10msRmsCalc] = UbcOut;
     UcaOut_HalfMemory[SysCnt_10msRmsCalc] = UcaOut;
+
+    UaOut2_HalfMemory[SysCnt_10msRmsCalc] = UaOut2;
+    UbOut2_HalfMemory[SysCnt_10msRmsCalc] = UbOut2;
+    UcOut2_HalfMemory[SysCnt_10msRmsCalc] = UcOut2;
+
+    UabOut2_HalfMemory[SysCnt_10msRmsCalc] = UabOut2;
+    UbcOut2_HalfMemory[SysCnt_10msRmsCalc] = UbcOut2;
+    UcaOut2_HalfMemory[SysCnt_10msRmsCalc] = UcaOut2;
 
     UabSl_rms += ABS(UabSl_HalfMemory[SysCnt_10msRmsCalc]);
     UbcSl_rms += ABS(UbcSl_HalfMemory[SysCnt_10msRmsCalc]);
@@ -1350,19 +1367,19 @@ void GetVoltCurr(void)
     UbcOut_rms += ABS(UbcOut_HalfMemory[SysCnt_10msRmsCalc]);
     UcaOut_rms += ABS(UcaOut_HalfMemory[SysCnt_10msRmsCalc]);
 
-    long long p_inst = 0, q_inst = 0;
-    if( MainSta2Word.DataBit.WorkLpQS1 && (!MainSta2Word.DataBit.CheckLpQS1) )
+    UaOut2_rms += ABS(UaOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UbOut2_rms += ABS(UbOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UcOut2_rms += ABS(UcOut2_HalfMemory[SysCnt_10msRmsCalc]);
+
+    UabOut2_rms += ABS(UabOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UbcOut2_rms += ABS(UbcOut2_HalfMemory[SysCnt_10msRmsCalc]);
+    UcaOut2_rms += ABS(UcaOut2_HalfMemory[SysCnt_10msRmsCalc]);
+
+    long long p_inst = 0, q_inst = 0, p_inst2 = 0, q_inst2 = 0;
+    if( MainSta2Word.DataBit.WorkLpQS1 || MainSta2Word.DataBit.CheckLpQS1)
     {
-        if(MainSta2Word.DataBit.SingQF1 || MainSta2Word.DataBit.ParaQF2)
-        {
-            p_inst = ((long long)UaOut * IaPar + (long long)UbOut * IbPar + (long long)UcOut * IcPar);
-            q_inst = ((long long)UbcOut * IaPar + (long long)UcaOut * IbPar + (long long)UabOut * IcPar);
-        }
-    }
-    else if( (!MainSta2Word.DataBit.WorkLpQS1) && (MainSta2Word.DataBit.CheckLpQS1) )
-    {
-        p_inst = ((long long)UaOut * IaOvh + (long long)UbOut * IbOvh + (long long)UcOut * IcOvh);
-        q_inst = ((long long)UbcOut * IaOvh + (long long)UcaOut * IbOvh + (long long)UabOut * IcOvh);
+        p_inst = ((long long)UaOut * IaPar + (long long)UbOut * IbPar + (long long)UcOut * IcPar);
+        q_inst = ((long long)UbcOut * IaPar + (long long)UcaOut * IbPar + (long long)UabOut * IcPar);
     }
 
     P_sum -= P_inst_buf[pwr_buf_idx];
@@ -1372,6 +1389,20 @@ void GetVoltCurr(void)
     Q_sum -= Q_inst_buf[pwr_buf_idx];
     Q_inst_buf[pwr_buf_idx] = q_inst;
     Q_sum += q_inst;
+
+    if( MainSta2Word.DataBit.WorkLp2QS4 || MainSta2Word.DataBit.CheckLp2QS4)
+    {
+        p_inst2 = ((long long)UaOut2 * IaOvh + (long long)UbOut2 * IbOvh + (long long)UcOut2 * IcOvh);
+        q_inst2 = ((long long)UbcOut2 * IaOvh + (long long)UcaOut2 * IbOvh+ (long long)UabOut2 * IcOvh);
+    }
+
+    P_sum2 -= P_inst2_buf[pwr_buf_idx];
+    P_inst2_buf[pwr_buf_idx] = p_inst2;
+    P_sum2 += p_inst2;
+
+    Q_sum2 -= Q_inst2_buf[pwr_buf_idx];
+    Q_inst2_buf[pwr_buf_idx] = q_inst2;
+    Q_sum2 += q_inst2;
 
     pwr_buf_idx = (pwr_buf_idx + 1) % PWM_SAMPLE_SIZE;
 
@@ -1399,8 +1430,18 @@ void GetVoltCurr(void)
     UbcOut_rmsf = UbcOut_rmsf * 0.9999 + fabsf((float)UbcOut_rms * 0.0000000947);
     UcaOut_rmsf = UcaOut_rmsf * 0.9999 + fabsf((float)UcaOut_rms * 0.0000000947);
 
+    UaOut2_rmsf = UaOut2_rmsf * 0.9999 + fabsf((float)UaOut2_rms * 0.0000000966);
+    UbOut2_rmsf = UbOut2_rmsf * 0.9999 + fabsf((float)UbOut2_rms * 0.0000000947);
+    UcOut2_rmsf = UcOut2_rmsf * 0.9999 + fabsf((float)UcOut2_rms * 0.0000000947);
+
+    UabOut2_rmsf = UabOut2_rmsf * 0.9999 + fabsf((float)UabOut2_rms * 0.0000000966);
+    UbcOut2_rmsf = UbcOut2_rmsf * 0.9999 + fabsf((float)UbcOut2_rms * 0.0000000947);
+    UcaOut2_rmsf = UcaOut2_rmsf * 0.9999 + fabsf((float)UcaOut2_rms * 0.0000000947);
+
     P_Work = P_Work*0.9999 + (float)P_sum * 8.3333334e-10f; // x/12/10000/10000
     Q_Work = Q_Work*0.9999 + (float)Q_sum * 4.8112522e-10f; // x/12/10000/1.732/10000
+    P_Work2 = P_Work2*0.9999 + (float)P_sum2 * 8.3333334e-10f; // x/12/10000/10000
+    Q_Work2 = Q_Work2*0.9999 + (float)Q_sum2 * 4.8112522e-10f; // x/12/10000/1.732/10000
 
     SysCnt_10msRmsCalc ++;
     if(SysCnt_10msRmsCalc >= 12)
@@ -1461,6 +1502,61 @@ void GetVoltCurr(void)
             Q_Sys = 0;
             S_Sys = 0;
             PF_Sys = 0;
+        }
+    }
+
+    if( MainSta2Word.DataBit.WorkLp2QS4 && (!MainSta2Word.DataBit.CheckLp2QS4) )
+    {
+        if(MainSta2Word.DataBit.SingQF1 || MainSta2Word.DataBit.ParaQF2)
+        {
+            P_Sys2 = (P_Work2)*0.001073;
+            Q_Sys2 = (Q_Work2)*0.001062;
+            if (Flag_RmsBufFull)
+            {
+                // 视在功率
+                S_Work2 = P_Sys2*P_Sys2 + Q_Sys2*Q_Sys2;
+                S_Sys2 = sqrtf(S_Work2);
+                // 功率因子
+                if (S_Sys2 != 0)
+                {
+                    PF_Sys2 = P_Sys2 / S_Sys2;
+                }
+                Flag_RmsBufFull = 0;
+            }
+        }
+        else
+        {
+            P_Sys2 = 0;
+            Q_Sys2 = 0;
+            S_Sys2 = 0;
+            PF_Sys2 = 0;
+        }
+    }
+    else if( (!MainSta2Word.DataBit.WorkLp2QS4) && (MainSta2Word.DataBit.CheckLp2QS4) )
+    {
+        if (vLine_max > 20)
+        {
+            P_Sys2 = (P_Work2)*0.001073;
+            Q_Sys2 = (Q_Work2)*0.001062;
+            if (Flag_RmsBufFull)
+            {
+                // 视在功率
+                S_Work2 = P_Sys2*P_Sys2 + Q_Sys2*Q_Sys2;
+                S_Sys2 = sqrtf(S_Work2);
+                // 功率因子
+                if (S_Sys2 != 0)
+                {
+                    PF_Sys2 = P_Sys2 / S_Sys2;
+                }
+                Flag_RmsBufFull = 0;
+            }
+        }
+        else
+        {
+            P_Sys2 = 0;
+            Q_Sys2 = 0;
+            S_Sys2 = 0;
+            PF_Sys2 = 0;
         }
     }
 }
@@ -1567,23 +1663,24 @@ void CalImbalance(void)
 	}
 }
 /******************************************************************/
+static bool adc_started = false;
 interrupt void EPWM1_INT_Underflow_isr(void)
 {
-	int i;
+    int i;
+    EPwm1Regs.ETCLR.bit.INT = 1;
+    PieCtrlRegs.PIEACK.all = PIEACK_GROUP3;
 
-	EPwm1Regs.ETCLR.bit.INT = 1;
-	PieCtrlRegs.PIEACK.all = PIEACK_GROUP3;
-//	EINT;
-
-	IO_ADCONVSTSTART;
-	for(i=0; i<5; i++);
-	IO_ADCONVSTSTOP;
-	for(i=0; i<70; i++);
-//////////////////////////////////////////////////////
-	if(IO_ADNotBusy == 1)
+    if (adc_started && (IO_ADNotBusy == 1))
     {
-		Palarell_Extern_ADCScan();
+        Palarell_Extern_ADCScan();
+        Inner_ADCScan();
         GetVoltCurr();
+        adc_started = false;
     }
+
+    IO_ADCONVSTSTART;
+    for(i=0; i<5; i++);
+    IO_ADCONVSTSTOP;
+    adc_started = true;
 }
 /******************************************************************/
