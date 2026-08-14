@@ -23,6 +23,7 @@ long UabOut=0, UbcOut, UcaOut=0;
 long UaOut2=0, UbOut2=0, UcOut2=0;
 long UabOut2=0, UbcOut2, UcaOut2=0;
 float FpgaMotorFreq=0;
+float FpgaMotorFreq2=0;
 
 float UabSl_rmsf=0, UbcSl_rmsf=0, UcaSl_rmsf=0;
 float UabPar_rmsf=0, UbcPar_rmsf=0, UcaPar_rmsf=0;
@@ -477,6 +478,9 @@ union DataBit_Type FltMapWord3;
 union Com_Modbus_To_HMI_Word1_Type SwitchWord1;
 union Com_Modbus_To_HMI_Word2_Type SwitchWord2;
 union Com_Modbus_To_HMI_Word3_Type SwitchWord3;
+union Com_Modbus_To_HMI_Word4_Type SwitchWord4;
+union Com_Modbus_To_HMI_Word5_Type SwitchWord5;
+union Com_Modbus_To_HMI_Word6_Type SwitchWord6;
 union DataBit_Type FltSelfRecvWord;
 ////////////////////////////////////////////////////////////////////
 ////////////////////// Alarm check        ///////////////////////////

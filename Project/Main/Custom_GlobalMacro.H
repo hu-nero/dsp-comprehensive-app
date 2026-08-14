@@ -74,12 +74,12 @@ union NPR_Status_Word2_Type
 		unsigned WorkLpQS1:	1;
 		unsigned CheckLpQS1:1;
 		unsigned CompCapQS2:1;
+		unsigned WorkLp2QS4:1;
+		unsigned CheckLp2QS4:1;
+		unsigned CompCap2QS5:1;
 		unsigned DgssQS3:	1;
 		unsigned DgssKM1:	1;
 		unsigned DgssKM2:	1;
-		unsigned WorkLp2QS4:1;
-		unsigned CheckLp2QS4:1;
-		unsigned Rsvd:		1;
 		unsigned ComSync:	1;
 		unsigned ComPwr:	1;
 		unsigned ComHMI:	1;
@@ -195,12 +195,13 @@ union Com_Modbus_To_HMI_Word1_Type
     unsigned int DataInt;
     struct
     {
-        unsigned DO_REMOTE_SINGLE_CTRL_FEED:1;
-        unsigned DO_REMOTE_PARALEL_CTRL_FEED:1;
+        unsigned DO_PANEL_SING_LED_CTRL:1;
+        unsigned DO_PANEL_PARA_LED_CTRL:1;
+        unsigned DO_PANEL_DGSS1_LED_CTRL:1;
+        unsigned DO_PANEL_DGSS2_LED_CTRL:1;
         unsigned DO_A3QF1:1;
         unsigned DO_A3QF2:1;
-        unsigned DO_A3QR1:1;
-        unsigned DO_A3QR2:1;
+        unsigned DO_A3QR8:1;
         unsigned DO_A3QR3:1;
         unsigned DO_A3QR4:1;
         unsigned DO_A3QR5:1;
@@ -208,7 +209,7 @@ union Com_Modbus_To_HMI_Word1_Type
         unsigned DO_A3QR7:1;
         unsigned DO_RUNLED:1;
         unsigned DO_FLTLED:1;
-        unsigned RESERVE:3;
+        unsigned RESERVE:2;
     }DataBit;
 };
 
@@ -230,7 +231,7 @@ union Com_Modbus_To_HMI_Word2_Type
         unsigned DI_ID_KM1:1;
         unsigned DI_ID_PANEL_SINGLE:1;
         unsigned DI_ID_PANEL_PARALLEL:1;
-        unsigned DI_ID_PANEL_SHORT:1;
+        unsigned DI_ID_PANEL_SHORT1:1;
         unsigned DI_ID_IMPACT_VEHICLE:1;
         unsigned DI_ID_COMPENSATION_VEHICLE:1;
     }DataBit;
@@ -241,23 +242,88 @@ union Com_Modbus_To_HMI_Word3_Type
     unsigned int DataInt;
     struct
     {
-        unsigned DI_ID_REMOTE_SINGLE_START:1;
-        unsigned DI_ID_REMOTE_SINGLE_END:1;
-        unsigned DI_ID_REMOTE_PARALLEL_START:1;
-        unsigned DI_ID_REMOTE_PARALLEL_END:1;
-        unsigned DI_ID_REMOTE_DEGAUSS_START:1;
-        unsigned DI_ID_REMOTE_DEGAUSS_END:1;
-        unsigned DI_ID_A3QR1:1;
-        unsigned DI_ID_A3QR2:1;
-        unsigned DI_ID_A3QS3:1;
-        unsigned DI_ID_A3QR4:1;
-        unsigned DI_ID_A3QR5:1;
-        unsigned DI_ID_A3QR6:1;
-        unsigned DI_ID_A3QR7:1;
+        unsigned EX1_DO_A3QR9:1;
+        unsigned EX1_DO_A3QR10:1;
+        unsigned EX1_DO_A3QR11:1;
+        unsigned EX1_DO_A3QR12:1;
+        unsigned EX1_DO_A3QR1:1;
+        unsigned EX1_DO_A3QR2:1;
+        unsigned RESERVE:2;
+        unsigned MISC_DI_A3QR4:1;
+        unsigned MISC_DI_A3QR5:1;
+        unsigned MISC_DI_A3QR6:1;
+        unsigned MISC_DI_A3QR7:1;
+        unsigned MISC_DI_A3QR9:1;
+        unsigned MISC_DI_A3QR10:1;
+        unsigned MISC_DI_A3QR11:1;
+        unsigned MISC_DI_A3QR12:1;
+    }DataBit;
+};
+
+union Com_Modbus_To_HMI_Word4_Type
+{
+    unsigned int DataInt;
+    struct
+    {
+        unsigned EX1_DI_REMOTE_SING_START:1;
+        unsigned EX1_DI_REMOTE_SING_STOP:1;
+        unsigned EX1_DI_REMOTE_PARA_START:1;
+        unsigned EX1_DI_REMOTE_PARA_STOP:1;
+        unsigned EX1_DI_REMOTE_DGSS1_START:1;
+        unsigned EX1_DI_REMOTE_DGSS2_START:1;
+        unsigned EX1_DI_A3QR1:1;
+        unsigned EX1_DI_A3QR2:1;
+        unsigned EX1_DI_A3QS3:1;
+        unsigned EX1_DI_KM2:1;
+        unsigned DI_ID_PANEL_SHORT2:1;
         unsigned RESERVE:5;
     }DataBit;
 };
 
+union Com_Modbus_To_HMI_Word5_Type
+{
+    unsigned int DataInt;
+    struct
+    {
+        unsigned EX2_DI_A3QS5:1; //补偿电容刀闸
+        unsigned EX2_DI_A3QS6:1; //消磁刀闸
+        unsigned EX2_DI_A3QS4:1; //工作刀闸
+        unsigned EX2_DI_A3K19:1;
+        unsigned EX2_DI_A3QS7_1:1;
+        unsigned EX2_DI_A3QS7_2:1;
+        unsigned EX2_DI_A3QS8_1:1;
+        unsigned EX2_DI_A3QS8_2:1;
+        unsigned EX2_DI_A3QS9_1:1;
+        unsigned EX2_DI_A3QS9_2:1;
+        unsigned EX2_DI_A3QS10_1:1;
+        unsigned EX2_DI_A3QS10_2:1;
+        unsigned EX2_DI_A3QS11_1:1;
+        unsigned EX2_DI_A3QS11_2:1;
+        unsigned EX2_DI_A3QS12_1:1;
+        unsigned EX2_DI_A3QS12_2:1;
+    }DataBit;
+};
+
+union Com_Modbus_To_HMI_Word6_Type
+{
+    unsigned int DataInt;
+    struct
+    {
+        unsigned EX2_DI_A3QS13_1:1;
+        unsigned EX2_DI_A3QS13_2:1;
+        unsigned EX2_DI_A3QS14_1:1;
+        unsigned EX2_DI_A3QS14_2:1;
+        unsigned EX2_DI_A3QS15_1:1;
+        unsigned EX2_DI_A3QS15_2:1;
+        unsigned EX2_DI_A3QS16_1:1;
+        unsigned EX2_DI_A3QS16_2:1;
+        unsigned EX2_DI_A3QS17_1:1;
+        unsigned EX2_DI_A3QS17_2:1;
+        unsigned EX2_DI_A3QS18_1:1;
+        unsigned EX2_DI_A3QS18_2:1;
+        unsigned RESERVE:4;
+    }DataBit;
+};
 #endif
 
 

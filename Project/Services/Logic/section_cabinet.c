@@ -1743,6 +1743,7 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     static uint16_t hmiSingleCount = 0;
     static uint16_t hmiParallelCount = 0;
     static uint16_t hmiDgssCount = 0;
+    static uint16_t hmiDgssCount2 = 0;
     AdapterStatus_t adapter_status;
     CommSectionToSync_t section_to_sync_status;
 
@@ -1757,12 +1758,13 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     }
     CAN_Adapter_SetCommSectionToSync(section_to_sync_status);
 
-    SwitchWord1.DataBit.DO_REMOTE_SINGLE_CTRL_FEED = IOOutput1.DataBit.Bit0;
-    SwitchWord1.DataBit.DO_A3QF1 =  SwitchWord1.DataBit.DO_A3QF1;
-    SwitchWord1.DataBit.DO_REMOTE_PARALEL_CTRL_FEED = IOOutput1.DataBit.Bit4;
+    SwitchWord1.DataBit.DO_PANEL_SING_LED_CTRL = IOOutput1.DataBit.Bit0;
+    SwitchWord1.DataBit.DO_PANEL_PARA_LED_CTRL = IOOutput1.DataBit.Bit4;
+    SwitchWord1.DataBit.DO_PANEL_DGSS1_LED_CTRL = IOOutput1.DataBit.Bit1;
+    SwitchWord1.DataBit.DO_PANEL_DGSS2_LED_CTRL = IOOutput1.DataBit.Bit13;
+    SwitchWord1.DataBit.DO_A3QF1 = SwitchWord1.DataBit.DO_A3QF1;
     SwitchWord1.DataBit.DO_A3QF2 = SwitchWord1.DataBit.DO_A3QF2;
-    SwitchWord1.DataBit.DO_A3QR1 = IOOutput2.DataBit.Bit6;
-    SwitchWord1.DataBit.DO_A3QR2 = IOOutput2.DataBit.Bit7;
+    SwitchWord1.DataBit.DO_A3QR8 = IOOutput1.DataBit.Bit7;
     SwitchWord1.DataBit.DO_A3QR3 = IOOutput1.DataBit.Bit8;
     SwitchWord1.DataBit.DO_A3QR4 = IOOutput1.DataBit.Bit9;
     SwitchWord1.DataBit.DO_A3QR5 = IOOutput1.DataBit.Bit10;
@@ -1784,23 +1786,66 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     SwitchWord2.DataBit.DI_ID_RESET = Flag_HMIRstRef;
     SwitchWord2.DataBit.DI_ID_PANEL_SINGLE = Flag_HMISingCtrl;
     SwitchWord2.DataBit.DI_ID_PANEL_PARALLEL = Flag_HMIParaCtrl;
-    SwitchWord2.DataBit.DI_ID_PANEL_SHORT = Flag_HMIDgssCtrl;
+    SwitchWord2.DataBit.DI_ID_PANEL_SHORT1 = Flag_HMIDgssCtrl;
     SwitchWord2.DataBit.DI_ID_IMPACT_VEHICLE = IOInput1.DataBit.Bit14;
     SwitchWord2.DataBit.DI_ID_COMPENSATION_VEHICLE = IOInput1.DataBit.Bit15;
 
-    SwitchWord3.DataBit.DI_ID_REMOTE_SINGLE_START = IOInput2.DataBit.Bit0;
-    SwitchWord3.DataBit.DI_ID_REMOTE_SINGLE_END = IOInput2.DataBit.Bit1;
-    SwitchWord3.DataBit.DI_ID_REMOTE_PARALLEL_START = IOInput2.DataBit.Bit2;
-    SwitchWord3.DataBit.DI_ID_REMOTE_PARALLEL_END = IOInput2.DataBit.Bit3;
-    SwitchWord3.DataBit.DI_ID_REMOTE_DEGAUSS_START = IOInput2.DataBit.Bit4;
-    SwitchWord3.DataBit.DI_ID_REMOTE_DEGAUSS_END = IOInput2.DataBit.Bit5;
-    SwitchWord3.DataBit.DI_ID_A3QR1 = IOInput2.DataBit.Bit6;
-    SwitchWord3.DataBit.DI_ID_A3QR2 = IOInput2.DataBit.Bit7;
-    SwitchWord3.DataBit.DI_ID_A3QS3 = IOInput2.DataBit.Bit8;
-    SwitchWord3.DataBit.DI_ID_A3QR4 = Cap_Ctrl_Word.DataBit.Bit0;
-    SwitchWord3.DataBit.DI_ID_A3QR5 = Cap_Ctrl_Word.DataBit.Bit1;
-    SwitchWord3.DataBit.DI_ID_A3QR6 = Cap_Ctrl_Word.DataBit.Bit2;
-    SwitchWord3.DataBit.DI_ID_A3QR7 = Cap_Ctrl_Word.DataBit.Bit3;
+    SwitchWord3.DataBit.EX1_DO_A3QR9 = IOOutput2.DataBit.Bit0;
+    SwitchWord3.DataBit.EX1_DO_A3QR10 = IOOutput2.DataBit.Bit1;
+    SwitchWord3.DataBit.EX1_DO_A3QR11 = IOOutput2.DataBit.Bit2;
+    SwitchWord3.DataBit.EX1_DO_A3QR12 = IOOutput2.DataBit.Bit3;
+    SwitchWord3.DataBit.EX1_DO_A3QR1 = IOOutput2.DataBit.Bit6;
+    SwitchWord3.DataBit.EX1_DO_A3QR2 = IOOutput2.DataBit.Bit7;
+    SwitchWord3.DataBit.MISC_DI_A3QR4 = Cap_Ctrl_Word.DataBit.Bit0;
+    SwitchWord3.DataBit.MISC_DI_A3QR5 = Cap_Ctrl_Word.DataBit.Bit1;
+    SwitchWord3.DataBit.MISC_DI_A3QR6 = Cap_Ctrl_Word.DataBit.Bit2;
+    SwitchWord3.DataBit.MISC_DI_A3QR7 = Cap_Ctrl_Word.DataBit.Bit3;
+    SwitchWord3.DataBit.MISC_DI_A3QR9 = Cap_Ctrl_Word.DataBit.Bit7;
+    SwitchWord3.DataBit.MISC_DI_A3QR10 = Cap_Ctrl_Word.DataBit.Bit8;
+    SwitchWord3.DataBit.MISC_DI_A3QR11 = Cap_Ctrl_Word.DataBit.Bit9;
+    SwitchWord3.DataBit.MISC_DI_A3QR12 = Cap_Ctrl_Word.DataBit.Bit10;
+
+    SwitchWord4.DataBit.EX1_DI_REMOTE_SING_START = IOInput2.DataBit.Bit0;
+    SwitchWord4.DataBit.EX1_DI_REMOTE_SING_STOP = IOInput2.DataBit.Bit1;
+    SwitchWord4.DataBit.EX1_DI_REMOTE_PARA_START = IOInput2.DataBit.Bit2;
+    SwitchWord4.DataBit.EX1_DI_REMOTE_PARA_STOP = IOInput2.DataBit.Bit3;
+    SwitchWord4.DataBit.EX1_DI_REMOTE_DGSS1_START = IOInput2.DataBit.Bit4;
+    SwitchWord4.DataBit.EX1_DI_REMOTE_DGSS2_START = IOInput2.DataBit.Bit5;
+    SwitchWord4.DataBit.EX1_DI_A3QR1 = IOInput2.DataBit.Bit6;
+    SwitchWord4.DataBit.EX1_DI_A3QR2 = IOInput2.DataBit.Bit7;
+    SwitchWord4.DataBit.EX1_DI_A3QS3 = IOInput2.DataBit.Bit8;
+    SwitchWord4.DataBit.EX1_DI_KM2 = IOInput2.DataBit.Bit9;
+    SwitchWord4.DataBit.DI_ID_PANEL_SHORT2 = Flag_HMIDgss2Ctrl;
+
+    SwitchWord5.DataBit.EX2_DI_A3QS5 = IOInput3.DataBit.Bit0;
+    SwitchWord5.DataBit.EX2_DI_A3QS6 = IOInput3.DataBit.Bit1;
+    SwitchWord5.DataBit.EX2_DI_A3QS4 = IOInput3.DataBit.Bit2;
+    SwitchWord5.DataBit.EX2_DI_A3K19 = IOInput3.DataBit.Bit3;
+    SwitchWord5.DataBit.EX2_DI_A3QS7_1 = IOInput3.DataBit.Bit4;
+    SwitchWord5.DataBit.EX2_DI_A3QS7_2 = IOInput3.DataBit.Bit5;
+    SwitchWord5.DataBit.EX2_DI_A3QS8_1 = IOInput3.DataBit.Bit6;
+    SwitchWord5.DataBit.EX2_DI_A3QS8_2 = IOInput3.DataBit.Bit7;
+    SwitchWord5.DataBit.EX2_DI_A3QS9_1 = IOInput3.DataBit.Bit8;
+    SwitchWord5.DataBit.EX2_DI_A3QS9_2 = IOInput3.DataBit.Bit9;
+    SwitchWord5.DataBit.EX2_DI_A3QS10_1 = IOInput3.DataBit.Bit10;
+    SwitchWord5.DataBit.EX2_DI_A3QS10_2 = IOInput3.DataBit.Bit11;
+    SwitchWord5.DataBit.EX2_DI_A3QS11_1 = IOInput3.DataBit.Bit12;
+    SwitchWord5.DataBit.EX2_DI_A3QS11_2 = IOInput3.DataBit.Bit13;
+    SwitchWord5.DataBit.EX2_DI_A3QS12_1 = IOInput3.DataBit.Bit14;
+    SwitchWord5.DataBit.EX2_DI_A3QS12_2 = IOInput3.DataBit.Bit15;
+
+    SwitchWord6.DataBit.EX2_DI_A3QS13_1 = IOInput4.DataBit.Bit0;
+    SwitchWord6.DataBit.EX2_DI_A3QS13_2 = IOInput4.DataBit.Bit1;
+    SwitchWord6.DataBit.EX2_DI_A3QS14_1 = IOInput4.DataBit.Bit2;
+    SwitchWord6.DataBit.EX2_DI_A3QS14_2 = IOInput4.DataBit.Bit3;
+    SwitchWord6.DataBit.EX2_DI_A3QS15_1 = IOInput4.DataBit.Bit4;
+    SwitchWord6.DataBit.EX2_DI_A3QS15_2 = IOInput4.DataBit.Bit5;
+    SwitchWord6.DataBit.EX2_DI_A3QS16_1 = IOInput4.DataBit.Bit6;
+    SwitchWord6.DataBit.EX2_DI_A3QS16_2 = IOInput4.DataBit.Bit7;
+    SwitchWord6.DataBit.EX2_DI_A3QS17_1 = IOInput4.DataBit.Bit8;
+    SwitchWord6.DataBit.EX2_DI_A3QS17_2 = IOInput4.DataBit.Bit9;
+    SwitchWord6.DataBit.EX2_DI_A3QS18_1 = IOInput4.DataBit.Bit10;
+    SwitchWord6.DataBit.EX2_DI_A3QS18_2 = IOInput4.DataBit.Bit11;
 
     adapter_status = CAN_Adapter_GetAdapterStatus();
     MainSta2Word.DataBit.ComPwr  = adapter_status.power_online_status;
@@ -1858,6 +1903,19 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     else
     {
         hmiDgssCount = 0;
+    }
+    if (Flag_HMIDgss2Ctrl)
+    {
+        hmiDgssCount2 ++;
+        if (hmiDgssCount2 > 1000)
+        {
+            Flag_HMIDgss2Ctrl=0;
+            hmiDgssCount2 = 0;
+        }
+    }
+    else
+    {
+        hmiDgssCount2 = 0;
     }
 }
 

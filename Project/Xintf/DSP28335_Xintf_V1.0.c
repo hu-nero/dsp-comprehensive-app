@@ -634,7 +634,7 @@ void MotorFreq_2_FpgaScan(void)
 
     if(ultmp)
     {
-        FpgaMotorFreq = 100000.0 *utmp /ultmp;
+        FpgaMotorFreq2 = 100000.0 *utmp /ultmp;
     }
 }
 /********************************************************************************/

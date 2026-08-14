@@ -45,6 +45,7 @@ extern long UabOut, UbcOut, UcaOut;
 extern long UaOut2, UbOut2, UcOut2;
 extern long UabOut2, UbcOut2, UcaOut2;
 extern float FpgaMotorFreq;
+extern float FpgaMotorFreq2;
 
 extern float UabSl_rmsf, UbcSl_rmsf, UcaSl_rmsf;
 extern float UabPar_rmsf, UbcPar_rmsf, UcaPar_rmsf;
@@ -544,6 +545,9 @@ extern union DataBit_Type FltMapWord3;
 extern union Com_Modbus_To_HMI_Word1_Type SwitchWord1;
 extern union Com_Modbus_To_HMI_Word2_Type SwitchWord2;
 extern union Com_Modbus_To_HMI_Word3_Type SwitchWord3;
+extern union Com_Modbus_To_HMI_Word4_Type SwitchWord4;
+extern union Com_Modbus_To_HMI_Word5_Type SwitchWord5;
+extern union Com_Modbus_To_HMI_Word6_Type SwitchWord6;
 extern union DataBit_Type FltSelfRecvWord;
 ////////////////////////////////////////////////////////////////////
 ////////////////////// Alarm Protection  ///////////////////////////
