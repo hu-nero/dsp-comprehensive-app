@@ -2130,8 +2130,10 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
         (Context->switch_list.A3K19_switch == SWITCH_ON))
     {
         CommSyncToSection_t status = CAN_Adapter_GetCommSyncToSectionStatus();
+        AdapterStatus_t adapter_status = CAN_Adapter_GetAdapterStatus();
         u16 tmp_mainten_status = CAN_Adapter_GetMaintenStatus();
         if ((status.sync_status.bit.mainten_has_power == 0) &&
+            (adapter_status.sync_online_status == true) &&
             (tmp_mainten_status == 1))
         {
             if ((Context->switch_list.A3QS1_switch == SWITCH_OFF) &&
@@ -2936,9 +2938,11 @@ Cabinet_PanelDegauss1Procedure(CabinetContext_t* Context)
         if ((Context->switch_list.A3QS1_switch == SWITCH_OFF) &&
             (Context->switch_list.A3K17_switch == SWITCH_ON))
         {
-            // 同步柜判断有电则退出
             CommSyncToSection_t status = CAN_Adapter_GetCommSyncToSectionStatus();
-            if (status.sync_status.bit.mainten_has_power != 0)
+            AdapterStatus_t adapter_status = CAN_Adapter_GetAdapterStatus();
+            //同步柜判断有电则退出;同步柜通信断了则退出
+            if ((status.sync_status.bit.mainten_has_power != 0) ||
+                (adapter_status.sync_online_status == false))
             {
                 // 发出警告
                 Cabinet_SetAlarm(Context, ALARM_HASCYCLE, "Current is on");

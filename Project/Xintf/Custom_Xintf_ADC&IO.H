@@ -1,12 +1,14 @@
 #define FPGAWTIOSTS1	*(unsigned  int *)0x4010
 #define FPGAWTSELTEMP	*(unsigned  int *)0x4011
 #define FPGAWTIOSTS2	*(unsigned  int *)0x4012
+#define FPGAWTIOSTS3	*(unsigned  int *)0x4013
 
 #define FPGARDIOSTS1	*(unsigned  int *)0x4004
-#define FPGARDIOSTS2	*(unsigned  int *)0x4001
-#define FPGARDIOSTS3	*(unsigned  int *)0x4002  // est di
-#define FPGARDIOSTS4	*(unsigned  int *)0x4003  // est di
-#define FPGARDSWVER1	*(unsigned  int *)0x4008  // est di
+#define FPGARDIOSTS2	*(unsigned  int *)0x4006 //ext1 0-10
+#define FPGARDIOSTS3	*(unsigned  int *)0x4001 //ext2 0-15
+#define FPGARDIOSTS4	*(unsigned  int *)0x4002 //ext2 16-31
+#define FPGARDIOSTS5	*(unsigned  int *)0x4003 //ext2 32-35
+#define FPGARDSWVER1	*(unsigned  int *)0x4008
 #define FPGARDFREQ_1    *(unsigned  int *)0x4009
 #define FPGARDCLKCNTL_1 *(unsigned  int *)0x400A
 #define FPGARDCLKCNTH_1 *(unsigned  int *)0x400B

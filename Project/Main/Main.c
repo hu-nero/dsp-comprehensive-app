@@ -116,101 +116,101 @@ void main(void)
 	ParaDownloadCtrlWord=1;
 
 	CAN_App_Init();
-	CAN_App_Switch_Init();
+    CAN_App_Switch_Init();
     hal_timer0_callback_set(Main_BaseMs_Handler);
-    for(;;);
-	/*for(; ;)*/
-	/*{*/
-        /*CAN_App_RxLoop();*/
-		/*EINT;*/
-/*///////////////////////////////////////////////////////////////////////////////*/
-/*#ifdef DEBUG*/
-		/*Sci_Monitor_RxData(&ScibRegs, SCIBRecvBuffer, &SCIBRecvTail);*/
-		/*Monitor_Rx_Protocol(SCIBRecvBuffer, &SCIBRecvFront, SCIBRecvTail, SCIBSendBuffer, &SCIBSendTail);*/
-		/*Software_oscilloscope(SCIBSend_1ms, SCIBSendBuffer, &SCIBSendTail);*/
-		/*Sci_Monitor_TxData(&ScibRegs, SCIBSendBuffer, &SCIBSendFront, SCIBSendTail, SCIBSend_1ms);*/
-/*#else*/
-		/*Modbus_Send_To_HMI();*/
-		/*Sci_Modbus_RxData(&ScibRegs, Modbus_RecvBuffer, &Modbus_RecvTail, Modbus_Recv_BUFF_SIZE);*/
-		/*ModbusRTU_Protocol(Modbus_RecvBuffer, &Modbus_RecvFront, Modbus_RecvTail, Modbus_Recv_BUFF_SIZE, Modbus_SendBuffer);*/
-        /*Sci_Modbus_SendArray_loop(&ScibRegs, Modbus_SendBuffer);*/
-		/*Modbus_Recv_For_HMI();*/
-/*#endif*/
-		/*///////////////////////////////////////////////////////////////////////////////*/
-        /*[>Sci_DCS_RxData(&SciaRegs, MbsDcs_RecvBuffer, &MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE);<]*/
-        /*[>ModbusDcs_Protocol(MbsDcs_RecvBuffer, &MbsDcs_RecvFront, MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE, MbsDcs_SendBuffer);<]*/
-		/*///////////////////////////////////////////////////////////////////////////////*/
-		/*Sci_Remote_RxData(&ScicRegs, MbsRem_RecvBuffer, &MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE);*/
-		/*ModbusRem_Protocol(MbsRem_RecvBuffer, &MbsRem_RecvFront, MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE, MbsRem_SendBuffer);*/
-        /*Sci_Remote_SendArray_loop(&ScicRegs, MbsRem_SendBuffer);*/
-/*///////////////////////////////////////////////////////////////////////////////*/
-		/*Flag_EEPROMCheck = EEPROMAccess(&ParaDownloadCtrlWord, &EEPROMAceNum);*/
-		/*if(Flag_EEPROMCheck == 30)*/
-		/*{*/
-			/*if(FaultMask_Map(40) == 1)*/
-			/*{*/
-				/*if(NPR_FaultCode == 0)*/
-				/*{*/
-					/*FunFaultReact();*/
-					/*ParaDownloadFaultNum = EEPROMAceNum - 1;*/
-                    /*NPR_FaultCode = 40;*/
-				/*}*/
-			/*}*/
-			/*FaultWord_Map(40);*/
-		/*}*/
+    for(; ;)
+    {
+        CAN_App_RxLoop();
+        EINT;
+///////////////////////////////////////////////////////////////////////////////
+#ifdef DEBUG
+        Sci_Monitor_RxData(&ScibRegs, SCIBRecvBuffer, &SCIBRecvTail);
+        Monitor_Rx_Protocol(SCIBRecvBuffer, &SCIBRecvFront, SCIBRecvTail, SCIBSendBuffer, &SCIBSendTail);
+        Software_oscilloscope(SCIBSend_1ms, SCIBSendBuffer, &SCIBSendTail);
+        Sci_Monitor_TxData(&ScibRegs, SCIBSendBuffer, &SCIBSendFront, SCIBSendTail, SCIBSend_1ms);
+#else
+        Modbus_Send_To_HMI();
+        Sci_Modbus_RxData(&ScibRegs, Modbus_RecvBuffer, &Modbus_RecvTail, Modbus_Recv_BUFF_SIZE);
+        ModbusRTU_Protocol(Modbus_RecvBuffer, &Modbus_RecvFront, Modbus_RecvTail, Modbus_Recv_BUFF_SIZE, Modbus_SendBuffer);
+        Sci_Modbus_SendArray_loop(&ScibRegs, Modbus_SendBuffer);
+        Modbus_Recv_For_HMI();
+#endif
+        ///////////////////////////////////////////////////////////////////////////////
+        /*Sci_DCS_RxData(&SciaRegs, MbsDcs_RecvBuffer, &MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE);*/
+        /*ModbusDcs_Protocol(MbsDcs_RecvBuffer, &MbsDcs_RecvFront, MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE, MbsDcs_SendBuffer);*/
+        ///////////////////////////////////////////////////////////////////////////////
+        Sci_Remote_RxData(&ScicRegs, MbsRem_RecvBuffer, &MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE);
+        ModbusRem_Protocol(MbsRem_RecvBuffer, &MbsRem_RecvFront, MbsRem_RecvTail, Modbus_Recv_BUFF_SIZE, MbsRem_SendBuffer);
+        Sci_Remote_SendArray_loop(&ScicRegs, MbsRem_SendBuffer);
+///////////////////////////////////////////////////////////////////////////////
+        Flag_EEPROMCheck = EEPROMAccess(&ParaDownloadCtrlWord, &EEPROMAceNum);
+        if(Flag_EEPROMCheck == 30)
+        {
+            if(FaultMask_Map(40) == 1)
+            {
+                if(NPR_FaultCode == 0)
+                {
+                    FunFaultReact();
+                    ParaDownloadFaultNum = EEPROMAceNum - 1;
+                    NPR_FaultCode = 40;
+                }
+            }
+            FaultWord_Map(40);
+        }
 
-		/*if(CtrlCnt_LedTogg > 500)*/
-		/*{*/
-			/*CtrlCnt_LedTogg = 0;*/
-			/*IO_DSPLED_TOG;*/
-			/*GetFlowRate_Calc();*/
-            /*CPLDSWVerRead();*/
-            /*MotorFreq_1_FpgaScan();*/
-            /*MotorFreq_2_FpgaScan();*/
-		/*}*/
+        if(CtrlCnt_LedTogg > 500)
+        {
+            CtrlCnt_LedTogg = 0;
+            IO_DSPLED_TOG;
+            GetFlowRate_Calc();
+            CPLDSWVerRead();
+            MotorFreq_1_FpgaScan();
+            MotorFreq_2_FpgaScan();
+        }
 
-		/*if(RealTime1ms >= 20)*/
-		/*{*/
-			/*RealTime20msFun();*/
-			/*RealTime1ms = 0;*/
-		/*}*/
-/*//////////////////////////////////////////////////////////////////////////////*/
-        /*if(SysCnt_1s != SysCnt_1sOld)*/
-        /*{*/
-            /*SysCnt_1sOld = SysCnt_1s;*/
-			/*FunStatusUpdate();*/
-            /*npr_1s_protection();*/
-            /*MainStusWord.DataBit.Toggle ^= 1;*/
-        /*}*/
-		/*//////////////////////////////////////////////////////////////////////////////*/
-		/*if(SysCnt_1ms != SysCnt_1msOld)*/
-		/*{*/
-			/*SysCnt_1msOld = SysCnt_1ms;*/
-            /*CAN_App_MainLoop();*/
-			/*IO_Scan();*/
-			/*CalImbalance();*/
-			/*FunResetAct();*/
-			/*RemCommVarRemap();*/
-			/*DcsCommVarRemap();*/
-/*//			RmsFillter();*/
-/*///////////////////////////////////////////////////////////////////////////////////////////*/
-			/*//Ctrl Logic*/
-			/*if(Status_NPRRun == 0)*/
-			/*{*/
-				/*if(SysCnt_1ms >= 500)*/
-				/*{*/
-					/*if(NPR_FaultCode == 0)*/
-					/*{*/
-						/*ParaDownloadCtrlWord = 1;*/
-						/*EEPROMAceNum = 1;*/
-						/*SysCnt_1ms = 0;*/
-						/*Status_NPRRun = 1;*/
-					/*}*/
-				/*}*/
-			/*}*/
-	/*//////////////////////////////////////////////////////////////////////////////////////////*/
-		/*}*/
-	/*}*/
+        if(RealTime1ms >= 20)
+        {
+            RealTime20msFun();
+            RealTime1ms = 0;
+        }
+//////////////////////////////////////////////////////////////////////////////
+        if(SysCnt_1s != SysCnt_1sOld)
+        {
+            SysCnt_1sOld = SysCnt_1s;
+            FunStatusUpdate();
+            CalImbalance();
+            npr_1s_protection();
+            MainStusWord.DataBit.Toggle ^= 1;
+        }
+        //////////////////////////////////////////////////////////////////////////////
+        if(SysCnt_1ms != SysCnt_1msOld)
+        {
+            SysCnt_1msOld = SysCnt_1ms;
+            CAN_App_MainLoop();
+            IO_Scan();
+            /*CalImbalance();*/
+            FunResetAct();
+            RemCommVarRemap();
+            DcsCommVarRemap();
+//			RmsFillter();
+///////////////////////////////////////////////////////////////////////////////////////////
+            //Ctrl Logic
+            if(Status_NPRRun == 0)
+            {
+                if(SysCnt_1ms >= 500)
+                {
+                    if(NPR_FaultCode == 0)
+                    {
+                        ParaDownloadCtrlWord = 1;
+                        EEPROMAceNum = 1;
+                        SysCnt_1ms = 0;
+                        Status_NPRRun = 1;
+                    }
+                }
+            }
+    //////////////////////////////////////////////////////////////////////////////////////////
+        }
+    }
 }
 /******************************************************************/
 void INT28335_process(void)
@@ -497,13 +497,27 @@ void FunStatusUpdate(void)
 /******************************************************************/
 void npr_1s_protection(void)
 {
-	uint16_t status1,status2,status3,checkCircleStatus;
+	uint16_t status1,status2,status3,checkCircleStatus,work_condition;
 
 	status1 = Cabinet_GetComPowerToSectionParamStatus1();
     status2 = Cabinet_GetComSyncToSectionStatus();
     status3 = Cabinet_GetComPowerToSectionStatus();
     checkCircleStatus = ((MainSta2Word.DataBit.WorkLpQS1 == 0) && (MainSta2Word.DataBit.CheckLpQS1 == 1));
 	/////////////////////////////////////////////
+
+    // 本地 且 单机,工况再从通信获取
+    if ((MainStusWord.DataBit.LocRem == 0) &&
+        (MainSta2Word.DataBit.SingQF1 == 1) &&
+        (MainSta2Word.DataBit.SingQR1 == 1))
+    {
+        // 工况由通信获取
+        work_condition = ((status1>>4)&1);
+    }
+    else
+    {
+        // 工况2
+        work_condition = 1;
+    }
 
     // 工作回路：需要满足单机/并机；检修回路直接判断
     if ( (((MainSta2Word.DataBit.SingQF1 == 1) && (MainSta2Word.DataBit.SingQR1 == 1) && ((status3>>10)&1)) ||
@@ -534,7 +548,7 @@ void npr_1s_protection(void)
         }
 
         // 工况1
-        if (((status1>>4)&1) == 0)
+        if (work_condition == 0)
         { 
             // 过压故障
             if(vLine_max > FltThr_OverVolt_Work1)
@@ -676,7 +690,7 @@ void npr_1s_protection(void)
             }
         }
         // 工况2
-        else if ((((status1>>4)&1) == 1) ||
+        else if ((work_condition == 1) ||
                  (checkCircleStatus)
                 )
         {
@@ -1590,77 +1604,122 @@ void RmsFillter(void)
 
 void CalImbalance(void)
 {
-    ///////////////////////////
-    vphase_min = UaOut_rmsf;
-    if(vphase_min > UbOut_rmsf)
-        vphase_min = UbOut_rmsf;
-    if(vphase_min > UcOut_rmsf)
-        vphase_min = UcOut_rmsf;
-	///////////////////////////
-	vLine_avg = (UabOut_rmsf + UbcOut_rmsf + UcaOut_rmsf)*0.333333;
+    float volbalance1 = 0.0f, volbalance2 = 0.0f, imbalance1 = 0.0f, imbalance2 = 0.0f;
+    bool vhas1 = false, vhas2 = false, ihas1 = false, ihas2 = false;
+    bool work1 = MainSta2Word.DataBit.WorkLpQS1 && (!MainSta2Word.DataBit.CheckLpQS1);
+    bool work2 = MainSta2Word.DataBit.WorkLp2QS4 && (!MainSta2Word.DataBit.CheckLp2QS4);
 
-	vLine_min = UabOut_rmsf;
-	if(vLine_min > UbcOut_rmsf)
-		vLine_min = UbcOut_rmsf;
-	if(vLine_min > UcaOut_rmsf)
-		vLine_min = UcaOut_rmsf;
+    // 相对地最低电压
+    if (work1)
+    {
+        vphase_min = MIN(UaOut_rmsf, MIN(UbOut_rmsf, UcOut_rmsf));
+    }
+    else
+    {
+        vphase_min = 99999;
+    }
+    if (work2)
+    {
+        float vphase2_min = MIN(UaOut2_rmsf, MIN(UbOut2_rmsf, UcOut2_rmsf));
+        if (vphase2_min < vphase_min) vphase_min = vphase2_min;
+    }
 
-	vLine_max = UabOut_rmsf;
-	if(vLine_max < UbcOut_rmsf)
-		vLine_max = UbcOut_rmsf;
-	if(vLine_max < UcaOut_rmsf)
-		vLine_max = UcaOut_rmsf;
+    // 电压不平衡计算
+    // 1号回路
+    float vLine_avg1 = (UabOut_rmsf + UbcOut_rmsf + UcaOut_rmsf) / 3.0f;
+    float vLine_min1 = MIN(MIN(UabOut_rmsf, UbcOut_rmsf), UcaOut_rmsf);
+    float vLine_max1 = MAX(MAX(UabOut_rmsf, UbcOut_rmsf), UcaOut_rmsf);
 
-	if ((MainSta2Word.DataBit.WorkLpQS1)  && (vLine_avg != 0))
-	{
-        Uout_Imbalance = (vLine_max - vLine_min) / vLine_avg;
-	}
-	else
-	{
-		Uout_Imbalance = 0;
-	}
-	///////////////////////////////////////////////
-	if( MainSta2Word.DataBit.WorkLpQS1 && (!MainSta2Word.DataBit.CheckLpQS1) )
-	{
-		IaOut_rmsf = IaPar_rmsf;
-		IbOut_rmsf = IbPar_rmsf;
-		IcOut_rmsf = IcPar_rmsf;
-	}
-	else if( (!MainSta2Word.DataBit.WorkLpQS1) && (MainSta2Word.DataBit.CheckLpQS1) )
-	{
-		IaOut_rmsf = IaOvh_rmsf;
-		IbOut_rmsf = IbOvh_rmsf;
-		IcOut_rmsf = IcOvh_rmsf;
-	}
-	else
-	{
-		IaOut_rmsf = 0;
-		IbOut_rmsf = 0;
-		IcOut_rmsf = 0;
-	}
+    // 2号回路
+    float vLine_avg2 = (UabOut2_rmsf + UbcOut2_rmsf + UcaOut2_rmsf) / 3.0f;
+    float vLine_min2 = MIN(MIN(UabOut2_rmsf, UbcOut2_rmsf), UcaOut2_rmsf);
+    float vLine_max2 = MAX(MAX(UabOut2_rmsf, UbcOut2_rmsf), UcaOut2_rmsf);
 
-	Iphase_avg = (IaOut_rmsf + IbOut_rmsf + IcOut_rmsf)*0.333333;
+    // 计算线电压最大、最小、平均值
+    if (work1 && work2)
+    {
+        vLine_min = (vLine_min1 < vLine_min2) ? vLine_min1 : vLine_min2;
+        vLine_max = (vLine_max1 > vLine_max2) ? vLine_max1 : vLine_max2;
+    }
+    else if (work1)
+    {
+        vLine_min = vLine_min1;
+        vLine_max = vLine_max1;
+    }
+    else if (work2)
+    {
+        vLine_min = vLine_min2;
+        vLine_max = vLine_max2;
+    }
+    else
+    {
+        vLine_min = 0.0f;
+        vLine_max = 0.0f;
+    }
 
-	Iphase_min = IaOut_rmsf;
-	if(Iphase_min > IbOut_rmsf)
-		Iphase_min = IbOut_rmsf;
-	if(Iphase_min > IcOut_rmsf)
-		Iphase_min = IcOut_rmsf;
+    // 计算电压不平衡度
+    if (work1 && (vLine_avg1 > 0.00001f))
+    {
+        volbalance1 = (vLine_max1 - vLine_min1) / vLine_avg1;
+        vhas1 = true;
+    }
+    if (work2 && (vLine_avg2 > 0.00001f))
+    {
+        volbalance2 = (vLine_max2 - vLine_min2) / vLine_avg2;
+        vhas2 = true;
+    }
 
-	Iphase_max = IaOut_rmsf;
-	if(Iphase_max < IbOut_rmsf)
-		Iphase_max = IbOut_rmsf;
-	if(Iphase_max < IcOut_rmsf)
-		Iphase_max = IcOut_rmsf;
+    Uout_Imbalance = (vhas1 && vhas2) ? MIN(volbalance1, volbalance2) :
+                     (vhas1 ? volbalance1 :
+                     (vhas2 ? volbalance2 : 0.0f));
+    ///////////////////////////////////////////////
+    // 电流不平衡计算
+    // 1号回路
+    float Iphase_avg1 = (IaPar_rmsf + IbPar_rmsf + IcPar_rmsf) / 3.0f;
+    float Iphase_min1 = MIN(MIN(IaPar_rmsf, IbPar_rmsf), IcPar_rmsf);
+    float Iphase_max1 = MAX(MAX(IaPar_rmsf, IbPar_rmsf), IcPar_rmsf);
 
-	if (( MainSta2Word.DataBit.WorkLpQS1 || MainSta2Word.DataBit.CheckLpQS1 ) && (Iphase_avg != 0))
-	{
-		Iout_Imbalance = (Iphase_max - Iphase_min) / Iphase_avg;
-	}
-	else
-	{
-		Iout_Imbalance = 0;
-	}
+    // 2号回路
+    float Iphase_avg2 = (IaOut_rmsf + IbOut_rmsf + IcOut_rmsf) / 3.0f;
+    float Iphase_min2 = MIN(MIN(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
+    float Iphase_max2 = MAX(MAX(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
+
+    if (work1 && work2)
+    {
+        Iphase_min = (Iphase_min1 < Iphase_min2) ? Iphase_min1 : Iphase_min2;
+        Iphase_max = (Iphase_max1 > Iphase_max2) ? Iphase_max1 : Iphase_max2;
+    }
+    else if (work1)
+    {
+        Iphase_min = Iphase_min1;
+        Iphase_max = Iphase_max1;
+    }
+    else if (work2)
+    {
+        Iphase_min = Iphase_min2;
+        Iphase_max = Iphase_max2;
+    }
+    else
+    {
+        Iphase_min = 0.0f;
+        Iphase_max = 0.0f;
+    }
+
+    // 计算电流不平衡度
+    if (work1 && (Iphase_avg1 > 0.00001f))
+    {
+        imbalance1 = (Iphase_max1 - Iphase_min1) / Iphase_avg1;
+        ihas1 = true;
+    }
+    if (work2 && (Iphase_avg2 > 0.00001f))
+    {
+        imbalance2 = (Iphase_max2 - Iphase_min2) / Iphase_avg2;
+        ihas2 = true;
+    }
+
+    Iout_Imbalance = (ihas1 && ihas2) ? MIN(imbalance1, imbalance2) :
+                     (ihas1 ? imbalance1 :
+                     (ihas2 ? imbalance2 : 0.0f));
 }
 /******************************************************************/
 static bool adc_started = false;

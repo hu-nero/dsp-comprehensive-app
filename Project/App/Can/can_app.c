@@ -203,31 +203,31 @@ CAN_App_Switch_Init(void)
 {
     uint16_t i,id;
     uint64_t state = 0;
-    IO_Scan();
-    // 底板IO
-    Hardware_SwitchControl(DO_ID_REMOTE_SINGLE_CTRL_FEED,SWITCH_ON);   // 本地远端
-    Hardware_SwitchControl(DO_ID_K2,SWITCH_ON);          // 1号消磁指示灯
-    Hardware_SwitchControl(DO_ID_A3QF1,SWITCH_ON);       // 单机QF1
-    Hardware_SwitchControl(DO_ID_REMOTE_PARALEL_CTRL_FEED,SWITCH_ON);      // 消磁按键K5
-    Hardware_SwitchControl(DO_ID_A3QF2,SWITCH_ON);       // 并机QF2
-    Hardware_SwitchControl(DO_ID_A3QR8,SWITCH_ON);       // 2号消磁回路QR8
-    Hardware_SwitchControl(DO_ID_A3QR3,SWITCH_ON);       // 1号消磁回路QR3
-    Hardware_SwitchControl(DO_ID_A3QR4,SWITCH_ON);       // 补偿电容QR4
-    Hardware_SwitchControl(DO_ID_A3QR5,SWITCH_ON);       // 补偿电容QR5
-    Hardware_SwitchControl(DO_ID_A3QR6,SWITCH_ON);       // 补偿电容QR6
-    Hardware_SwitchControl(DO_ID_A3QR7,SWITCH_ON);       // 补偿电容QR7
-    Hardware_SwitchControl(DO_ID_K14,SWITCH_ON);         // 2号消磁指示灯
-    Hardware_SwitchControl(DO_ID_RUNLED,SWITCH_ON);      // 补偿电容QR7
-    Hardware_SwitchControl(DO_ID_FLTLED,SWITCH_ON);      // 补偿电容QR7
-    // 扩展板IO
-    Hardware_SwitchControl(DO_ID_A3QR9,SWITCH_ON);       // 补偿电容QR9
-    Hardware_SwitchControl(DO_ID_A3QR10,SWITCH_ON);      // 补偿电容QR10
-    Hardware_SwitchControl(DO_ID_A3QR11,SWITCH_ON);      // 补偿电容QR11
-    Hardware_SwitchControl(DO_ID_A3QR12,SWITCH_ON);      // 补偿电容QR12
-    Hardware_SwitchControl(DO_ID_A3QR1,SWITCH_ON);       // 单机QR1
-    Hardware_SwitchControl(DO_ID_A3QR2,SWITCH_ON);       // 并机QR2
-    IO_Scan();
-	for(i=0;i<50000;i++)
+//    IO_Scan();
+//    // 底板IO
+//    Hardware_SwitchControl(DO_ID_REMOTE_SINGLE_CTRL_FEED,SWITCH_ON);   // 本地远端
+//    Hardware_SwitchControl(DO_ID_K2,SWITCH_ON);          // 1号消磁指示灯
+//    Hardware_SwitchControl(DO_ID_A3QF1,SWITCH_ON);       // 单机QF1
+//    Hardware_SwitchControl(DO_ID_REMOTE_PARALEL_CTRL_FEED,SWITCH_ON);      // 消磁按键K5
+//    Hardware_SwitchControl(DO_ID_A3QF2,SWITCH_ON);       // 并机QF2
+//    Hardware_SwitchControl(DO_ID_A3QR8,SWITCH_ON);       // 2号消磁回路QR8
+//    Hardware_SwitchControl(DO_ID_A3QR3,SWITCH_ON);       // 1号消磁回路QR3
+//    Hardware_SwitchControl(DO_ID_A3QR4,SWITCH_ON);       // 补偿电容QR4
+//    Hardware_SwitchControl(DO_ID_A3QR5,SWITCH_ON);       // 补偿电容QR5
+//    Hardware_SwitchControl(DO_ID_A3QR6,SWITCH_ON);       // 补偿电容QR6
+//    Hardware_SwitchControl(DO_ID_A3QR7,SWITCH_ON);       // 补偿电容QR7
+//    Hardware_SwitchControl(DO_ID_K14,SWITCH_ON);         // 2号消磁指示灯
+//    Hardware_SwitchControl(DO_ID_RUNLED,SWITCH_ON);      // 补偿电容QR7
+//    Hardware_SwitchControl(DO_ID_FLTLED,SWITCH_ON);      // 补偿电容QR7
+//    // 扩展板IO
+//    Hardware_SwitchControl(DO_ID_A3QR9,SWITCH_ON);       // 补偿电容QR9
+//    Hardware_SwitchControl(DO_ID_A3QR10,SWITCH_ON);      // 补偿电容QR10
+//    Hardware_SwitchControl(DO_ID_A3QR11,SWITCH_ON);      // 补偿电容QR11
+//    Hardware_SwitchControl(DO_ID_A3QR12,SWITCH_ON);      // 补偿电容QR12
+//    Hardware_SwitchControl(DO_ID_A3QR1,SWITCH_ON);       // 单机QR1
+//    Hardware_SwitchControl(DO_ID_A3QR2,SWITCH_ON);       // 并机QR2
+//    IO_Scan();
+//	for(i=0;i<50000;i++)
     Hardware_SwitchControl(DO_ID_REMOTE_SINGLE_CTRL_FEED,SWITCH_OFF);   // 本地远端
     Hardware_SwitchControl(DO_ID_K2,SWITCH_OFF);          // 一号消磁指示灯
     Hardware_SwitchControl(DO_ID_A3QF1,SWITCH_OFF);       // 单机QF1
@@ -250,21 +250,6 @@ CAN_App_Switch_Init(void)
     Hardware_SwitchControl(DO_ID_A3QR1,SWITCH_OFF);       // 单机QR1
     Hardware_SwitchControl(DO_ID_A3QR2,SWITCH_OFF);       // 并机QR2
     IO_Scan();
-
-    for (id = DI_ID_LOCALREMOTE; id <= DI_ID_A3QS18_2; id++)
-    {
-        if (Hardware_SwitchFeed(id))
-        {
-            state |= (1ULL << id);
-        }
-    }
-    IO_Scan();
-    state = state;
-
-
-
-
-
 
     /*IO_Scan();*/
     /*Hardware_SwitchControl(DO_ID_A3QF1,SWITCH_OFF);*/
