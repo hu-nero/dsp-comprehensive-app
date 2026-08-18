@@ -1834,18 +1834,18 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     SwitchWord5.DataBit.EX2_DI_A3QS12_1 = IOInput3.DataBit.Bit14;
     SwitchWord5.DataBit.EX2_DI_A3QS12_2 = IOInput3.DataBit.Bit15;
 
-    SwitchWord6.DataBit.EX2_DI_A3QS13_1 = IOInput4.DataBit.Bit0;
-    SwitchWord6.DataBit.EX2_DI_A3QS13_2 = IOInput4.DataBit.Bit1;
-    SwitchWord6.DataBit.EX2_DI_A3QS14_1 = IOInput4.DataBit.Bit2;
-    SwitchWord6.DataBit.EX2_DI_A3QS14_2 = IOInput4.DataBit.Bit3;
-    SwitchWord6.DataBit.EX2_DI_A3QS15_1 = IOInput4.DataBit.Bit4;
-    SwitchWord6.DataBit.EX2_DI_A3QS15_2 = IOInput4.DataBit.Bit5;
-    SwitchWord6.DataBit.EX2_DI_A3QS16_1 = IOInput4.DataBit.Bit6;
-    SwitchWord6.DataBit.EX2_DI_A3QS16_2 = IOInput4.DataBit.Bit7;
-    SwitchWord6.DataBit.EX2_DI_A3QS17_1 = IOInput4.DataBit.Bit8;
-    SwitchWord6.DataBit.EX2_DI_A3QS17_2 = IOInput4.DataBit.Bit9;
-    SwitchWord6.DataBit.EX2_DI_A3QS18_1 = IOInput4.DataBit.Bit10;
-    SwitchWord6.DataBit.EX2_DI_A3QS18_2 = IOInput4.DataBit.Bit11;
+    SwitchWord6.DataBit.EX2_DI_A3QS13_1 = IOInput4.DataBit.Bit1;
+    SwitchWord6.DataBit.EX2_DI_A3QS13_2 = IOInput4.DataBit.Bit2;
+    SwitchWord6.DataBit.EX2_DI_A3QS14_1 = IOInput4.DataBit.Bit3;
+    SwitchWord6.DataBit.EX2_DI_A3QS14_2 = IOInput4.DataBit.Bit4;
+    SwitchWord6.DataBit.EX2_DI_A3QS15_1 = IOInput4.DataBit.Bit5;
+    SwitchWord6.DataBit.EX2_DI_A3QS15_2 = IOInput4.DataBit.Bit6;
+    SwitchWord6.DataBit.EX2_DI_A3QS16_1 = IOInput4.DataBit.Bit7;
+    SwitchWord6.DataBit.EX2_DI_A3QS16_2 = IOInput4.DataBit.Bit8;
+    SwitchWord6.DataBit.EX2_DI_A3QS17_1 = IOInput4.DataBit.Bit9;
+    SwitchWord6.DataBit.EX2_DI_A3QS17_2 = IOInput4.DataBit.Bit10;
+    SwitchWord6.DataBit.EX2_DI_A3QS18_1 = IOInput4.DataBit.Bit11;
+    SwitchWord6.DataBit.EX2_DI_A3QS18_2 = IOInput4.DataBit.Bit12;
 
     adapter_status = CAN_Adapter_GetAdapterStatus();
     MainSta2Word.DataBit.ComPwr  = adapter_status.power_online_status;
@@ -1926,7 +1926,7 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
     static uint16_t u16TmpParallelCount = 0;
     ExecuteResult_t res = RESULT_SUCCESS;
     uint16_t tmp_reset_switch;
-    uint16_t tmp_cap_switch[4];
+    uint16_t tmp_cap_switch[8];
 
     // 如果发生状态转换
     if ((Context->state != Context->target_state)  &&
@@ -2017,6 +2017,62 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
             else
             {
                 Context->switch_control(DO_ID_A3QR7, SWITCH_OFF);
+            }
+        }
+
+        tmp_cap_switch[4] = UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP5);
+        if (tmp_cap_switch[4] == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit7 = !Cap_Ctrl_Word.DataBit.Bit7;
+            if (Cap_Ctrl_Word.DataBit.Bit7 == 1)
+            {
+                Context->switch_control(DO_ID_A3QR9, SWITCH_ON);
+            }
+            else
+            {
+                Context->switch_control(DO_ID_A3QR9, SWITCH_OFF);
+            }
+        }
+
+        tmp_cap_switch[5] = UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP6);
+        if (tmp_cap_switch[5] == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit8 = !Cap_Ctrl_Word.DataBit.Bit8;
+            if (Cap_Ctrl_Word.DataBit.Bit8 == 1)
+            {
+                Context->switch_control(DO_ID_A3QR10, SWITCH_ON);
+            }
+            else
+            {
+                Context->switch_control(DO_ID_A3QR10, SWITCH_OFF);
+            }
+        }
+
+        tmp_cap_switch[6] = UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP7);
+        if (tmp_cap_switch[6] == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit8 = !Cap_Ctrl_Word.DataBit.Bit8;
+            if (Cap_Ctrl_Word.DataBit.Bit8 == 1)
+            {
+                Context->switch_control(DO_ID_A3QR11, SWITCH_ON);
+            }
+            else
+            {
+                Context->switch_control(DO_ID_A3QR11, SWITCH_OFF);
+            }
+        }
+
+        tmp_cap_switch[7] = UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP8);
+        if (tmp_cap_switch[7] == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit9 = !Cap_Ctrl_Word.DataBit.Bit9;
+            if (Cap_Ctrl_Word.DataBit.Bit9 == 1)
+            {
+                Context->switch_control(DO_ID_A3QR12, SWITCH_ON);
+            }
+            else
+            {
+                Context->switch_control(DO_ID_A3QR12, SWITCH_OFF);
             }
         }
     }
@@ -2229,6 +2285,50 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
         {
             Cap_Ctrl_Word.DataBit.Bit3 = 0;
             Context->switch_control(DO_ID_A3QR7, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit7 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit7 = 1;
+            Context->switch_control(DO_ID_A3QR9, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit7 = 0;
+            Context->switch_control(DO_ID_A3QR9, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit8 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit8 = 1;
+            Context->switch_control(DO_ID_A3QR10, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit8 = 0;
+            Context->switch_control(DO_ID_A3QR10, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit9 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit9 = 1;
+            Context->switch_control(DO_ID_A3QR11, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit9 = 0;
+            Context->switch_control(DO_ID_A3QR11, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit10 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit10 = 1;
+            Context->switch_control(DO_ID_A3QR12, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit10 = 0;
+            Context->switch_control(DO_ID_A3QR12, SWITCH_OFF);
         }
     }
     // 连接单机/并机电路

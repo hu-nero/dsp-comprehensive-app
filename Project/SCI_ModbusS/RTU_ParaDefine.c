@@ -18,7 +18,7 @@ const struct DiscreteRegType sDiscReg_Group[]=
 /*********************************************************************************/
 const struct InputRegType sInputReg_Group[]=
 {
-/* Total- 12 */     38, (void*)&RTUGroup[2],
+/* Total- 12 */     50, (void*)&RTUGroup[2],
 /* Line -  1 */ 0x0000, (void*)&InputRegBuf[0],
 /* Line -  2 */ 0x0001, (void*)&InputRegBuf[1],
 /* Line -  3 */ 0x0002, (void*)&InputRegBuf[2],
@@ -57,11 +57,23 @@ const struct InputRegType sInputReg_Group[]=
 /* Line - 36 */ 0x0023, (void*)&InputRegBuf[35],
 /* Line - 37 */ 0x0024, (void*)&InputRegBuf[36],
 /* Line - 37 */ 0x0025, (void*)&InputRegBuf[37],
+/* Line - 37 */ 0x0026, (void*)&InputRegBuf[38],
+/* Line - 37 */ 0x0027, (void*)&InputRegBuf[39],
+/* Line - 37 */ 0x0028, (void*)&InputRegBuf[40],
+/* Line - 37 */ 0x0029, (void*)&InputRegBuf[41],
+/* Line - 37 */ 0x002A, (void*)&InputRegBuf[42],
+/* Line - 37 */ 0x002B, (void*)&InputRegBuf[43],
+/* Line - 37 */ 0x002C, (void*)&InputRegBuf[44],
+/* Line - 37 */ 0x002D, (void*)&InputRegBuf[45],
+/* Line - 37 */ 0x002E, (void*)&InputRegBuf[46],
+/* Line - 37 */ 0x002F, (void*)&InputRegBuf[47],
+/* Line - 37 */ 0x0030, (void*)&InputRegBuf[48],
+/* Line - 37 */ 0x0031, (void*)&InputRegBuf[49],
 };
 /*********************************************************************************/
 const struct HoldRegType sHoldReg_Group[]=
 {
-/* Total- 32 */     48, (void*)&RTUGroup[3],
+/* Total- 32 */     42, (void*)&RTUGroup[3],
 /* Line -  1 */ 0x0000, (void*)&HoldRegBuf[0],
 /* Line -  2 */ 0x0001, (void*)&HoldRegBuf[1],
 /* Line -  3 */ 0x0002, (void*)&HoldRegBuf[2],
@@ -104,12 +116,6 @@ const struct HoldRegType sHoldReg_Group[]=
 /* Line - 32 */ 0x0027, (void*)&HoldRegBuf[39],
 /* Line - 28 */ 0x0028, (void*)&HoldRegBuf[40],
 /* Line - 29 */ 0x0029, (void*)&HoldRegBuf[41],
-/* Line - 30 */ 0x002A, (void*)&HoldRegBuf[42],
-/* Line - 31 */ 0x002B, (void*)&HoldRegBuf[43],
-/* Line - 32 */ 0x002C, (void*)&HoldRegBuf[44],
-/* Line - 30 */ 0x002D, (void*)&HoldRegBuf[45],
-/* Line - 31 */ 0x002E, (void*)&HoldRegBuf[46],
-/* Line - 32 */ 0x002F, (void*)&HoldRegBuf[47],
 };
 /*********************************************************************************/
 

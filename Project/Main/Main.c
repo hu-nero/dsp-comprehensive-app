@@ -118,6 +118,11 @@ void main(void)
 	CAN_App_Init();
     CAN_App_Switch_Init();
     hal_timer0_callback_set(Main_BaseMs_Handler);
+    /*for(; ;)*/
+    /*{*/
+            /*CAN_App_Switch_Init();*/
+            /*CAN_App_MainLoop();*/
+    /*}*/
     for(; ;)
     {
         CAN_App_RxLoop();
@@ -191,7 +196,7 @@ void main(void)
             /*CalImbalance();*/
             FunResetAct();
             RemCommVarRemap();
-            DcsCommVarRemap();
+            /*DcsCommVarRemap();*/
 //			RmsFillter();
 ///////////////////////////////////////////////////////////////////////////////////////////
             //Ctrl Logic

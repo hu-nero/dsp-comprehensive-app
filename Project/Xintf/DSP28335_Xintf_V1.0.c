@@ -584,7 +584,7 @@ void IO_Scan(void)
 	{
 		for(i=0; i<5; i++);
 		IOOutFpga2Old.DataInt = IOOutFpga2.DataInt;
-		FPGAWTIOSTS2 = IOOutFpga2Old.DataInt;
+		FPGAWTIOSTS2 = IOOutFpga2.DataInt;
 		for(i=0; i<5; i++);
 	}
 }
