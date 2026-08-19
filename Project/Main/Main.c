@@ -184,7 +184,7 @@ void main(void)
             SysCnt_1sOld = SysCnt_1s;
             FunStatusUpdate();
             CalImbalance();
-            npr_1s_protection();
+            /*npr_1s_protection();*/
             MainStusWord.DataBit.Toggle ^= 1;
         }
         //////////////////////////////////////////////////////////////////////////////
@@ -193,11 +193,8 @@ void main(void)
             SysCnt_1msOld = SysCnt_1ms;
             CAN_App_MainLoop();
             IO_Scan();
-            /*CalImbalance();*/
             FunResetAct();
             RemCommVarRemap();
-            /*DcsCommVarRemap();*/
-//			RmsFillter();
 ///////////////////////////////////////////////////////////////////////////////////////////
             //Ctrl Logic
             if(Status_NPRRun == 0)
