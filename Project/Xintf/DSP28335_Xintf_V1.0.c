@@ -156,9 +156,9 @@ void Palarell_Extern_ADCScan(void)
 
 	for(i=0; i<5; i++);
     // Ia/Ib/Ic Uab/Ubc/Uca Ua/Ub/Uc expand 100
-	IaPar = (long)((long)IaPar_ad * KGIAD);
-	IbPar = (long)((long)IbPar_ad * KGIAD);
-	IcPar = (long)((long)IcPar_ad * KGIAD);
+	IaPar = -((long)((long)IaPar_ad * KGIAD)); //JHJL电流反了
+	IbPar = -((long)((long)IbPar_ad * KGIAD));
+	IcPar = -((long)((long)IcPar_ad * KGIAD));
 
 	IaOvh = (long)((long)IaOvh_ad * KGIAD);
 	IbOvh = (long)((long)IbOvh_ad * KGIAD);

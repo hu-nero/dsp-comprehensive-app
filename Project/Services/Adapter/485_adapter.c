@@ -105,7 +105,7 @@ UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_Adapter_SwitchType_t Type)
             break;
         case UART485_ID_GRID:
             {
-                if (gRemSwitchCtrlWord.CtrlWord.bit.ComCut == 0x02)
+                if (gRemSwitchCtrlWord.CtrlWord.bit.ComCut == 0x01)
                 {
                     state = 1;
                 }
@@ -168,6 +168,58 @@ UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_Adapter_SwitchType_t Type)
                 gRemSwitchCtrlWord.CtrlWord.bit.rem_cap4_ctrl = 0;
             }
             break;
+        case UART485_ID_REM_CAP5:
+            {
+                if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap5_ctrl == 1)
+                {
+                    state = 1;
+                }
+                else if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap5_ctrl == 0)
+                {
+                    state = 2;
+                }
+                gRemSwitchCtrlWord.CtrlWord.bit.rem_cap5_ctrl = 0;
+            }
+            break;
+        case UART485_ID_REM_CAP6:
+            {
+                if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap6_ctrl == 1)
+                {
+                    state = 1;
+                }
+                else if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap6_ctrl == 0)
+                {
+                    state = 2;
+                }
+                gRemSwitchCtrlWord.CtrlWord.bit.rem_cap6_ctrl = 0;
+            }
+            break;
+        case UART485_ID_REM_CAP7:
+            {
+                if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap7_ctrl == 1)
+                {
+                    state = 1;
+                }
+                else if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap7_ctrl == 0)
+                {
+                    state = 2;
+                }
+                gRemSwitchCtrlWord.CtrlWord.bit.rem_cap7_ctrl = 0;
+            }
+            break;
+        case UART485_ID_REM_CAP8:
+            {
+                if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap8_ctrl == 1)
+                {
+                    state = 1;
+                }
+                else if (gRemSwitchCtrlWord.CtrlWord.bit.rem_cap8_ctrl == 0)
+                {
+                    state = 2;
+                }
+                gRemSwitchCtrlWord.CtrlWord.bit.rem_cap8_ctrl = 0;
+            }
+            break;
         default:return 0;
     }
     return state;
@@ -221,13 +273,11 @@ UART485_Adapter_GetDcsSwitchCtrlStatus(UART485_Adapter_SwitchType_t Type)
             break;
         case UART485_ID_REM_SHORT:
             {
-                if ((gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_start == 1) &&
-                    (gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_stop == 0))
+                if (gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_start == 1)
                 {
                     state = 1;
                 }
-                else if ((gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_start == 0) &&
-                    (gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_stop == 1))
+                else if (gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_start == 0)
                 {
                     state = 2;
                 }
@@ -236,7 +286,6 @@ UART485_Adapter_GetDcsSwitchCtrlStatus(UART485_Adapter_SwitchType_t Type)
                     state = 0;
                 }
                 gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_start = 0;
-                gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_stop = 0;
             }
             break;
         case UART485_ID_REM_RESET:
@@ -272,11 +321,11 @@ UART485_Adapter_MainLoop(void)
 {
     if(gRemHoldSum.CtrlWord.all != RemHoldSum.CtrlWord.all)
     {
-        // 判断命令是否非法
-        if (RemHoldSum.CtrlWord.bit.Rsvd != 0)
-        {
-            RemHoldSum.CtrlWord.all = gRemHoldSum.CtrlWord.all;
-        }
+//        // 判断命令是否非法
+//        if (RemHoldSum.CtrlWord.bit.Rsvd != 0)
+//        {
+//            RemHoldSum.CtrlWord.all = gRemHoldSum.CtrlWord.all;
+//        }
         // 取出不同的按钮
         if ((RemHoldSum.CtrlWord.bit.rem_single_start == 1) &&
             (RemHoldSum.CtrlWord.bit.rem_single_stop == 0))
@@ -331,9 +380,9 @@ UART485_Adapter_MainLoop(void)
             gRemSwitchCtrlWord.CtrlWord.bit.Reset = 0;
         }
 
-        if (RemHoldSum.CtrlWord.bit.ComCut == 0x02)
+        if (RemHoldSum.CtrlWord.bit.ComCut == 0x01)
         {
-            gRemSwitchCtrlWord.CtrlWord.bit.ComCut = 0x02;
+            gRemSwitchCtrlWord.CtrlWord.bit.ComCut = 0x01;
         }
         else
         {
@@ -377,6 +426,42 @@ UART485_Adapter_MainLoop(void)
             gRemSwitchCtrlWord.CtrlWord.bit.rem_cap4_ctrl = 0;
         }
 
+        if (RemHoldSum.CtrlWord.bit.rem_cap5_ctrl == 1)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap5_ctrl = 1;
+        }
+        else if (RemHoldSum.CtrlWord.bit.rem_cap5_ctrl == 0)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap5_ctrl = 0;
+        }
+
+        if (RemHoldSum.CtrlWord.bit.rem_cap6_ctrl == 1)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap6_ctrl = 1;
+        }
+        else if (RemHoldSum.CtrlWord.bit.rem_cap6_ctrl == 0)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap6_ctrl = 0;
+        }
+
+        if (RemHoldSum.CtrlWord.bit.rem_cap7_ctrl == 1)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap7_ctrl = 1;
+        }
+        else if (RemHoldSum.CtrlWord.bit.rem_cap7_ctrl == 0)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap7_ctrl = 0;
+        }
+
+        if (RemHoldSum.CtrlWord.bit.rem_cap8_ctrl == 1)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap8_ctrl = 1;
+        }
+        else if (RemHoldSum.CtrlWord.bit.rem_cap8_ctrl == 0)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_cap8_ctrl = 0;
+        }
+
         RemHoldSum.CtrlWord.all = gRemHoldSum.CtrlWord.all;
     }
 
@@ -389,11 +474,11 @@ UART485_Adapter_MainLoop(void)
 
     if(gDcsHoldSum.CtrlWord.all != DcsHoldSum.CtrlWord.all)
     {
-        // 判断命令是否非法
-        if (DcsHoldSum.CtrlWord.bit.Rsvd != 0)
-        {
-            DcsHoldSum.CtrlWord.all = gDcsHoldSum.CtrlWord.all;
-        }
+//        // 判断命令是否非法
+//        if (DcsHoldSum.CtrlWord.bit.Rsvd != 0)
+//        {
+//            DcsHoldSum.CtrlWord.all = gDcsHoldSum.CtrlWord.all;
+//        }
         // 取出不同的按钮
         if ((DcsHoldSum.CtrlWord.bit.rem_single_start == 1) &&
             (DcsHoldSum.CtrlWord.bit.rem_single_stop == 0))
@@ -421,17 +506,13 @@ UART485_Adapter_MainLoop(void)
             gDcsSwitchCtrlWord.CtrlWord.bit.rem_parallel_stop = 1;
         }
 
-        if ((DcsHoldSum.CtrlWord.bit.rem_short_start == 1) &&
-            (DcsHoldSum.CtrlWord.bit.rem_short_stop == 0))
+        if (DcsHoldSum.CtrlWord.bit.rem_short_start == 1)
         {
             gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_start = 1;
-            gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_stop = 0;
         }
-        else if ((DcsHoldSum.CtrlWord.bit.rem_short_start == 0) &&
-            (DcsHoldSum.CtrlWord.bit.rem_short_stop == 1))
+        else if (DcsHoldSum.CtrlWord.bit.rem_short_start == 0)
         {
             gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_start = 0;
-            gDcsSwitchCtrlWord.CtrlWord.bit.rem_short_stop = 1;
         }
 
         if (DcsHoldSum.CtrlWord.bit.Reset == 1)

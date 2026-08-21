@@ -166,6 +166,7 @@ void main(void)
             CPLDSWVerRead();
             MotorFreq_1_FpgaScan();
             MotorFreq_2_FpgaScan();
+            RemCommVarRemap();
         }
 
         if(RealTime1ms >= 20)
@@ -189,7 +190,6 @@ void main(void)
             CAN_App_MainLoop();
             IO_Scan();
             FunResetAct();
-            RemCommVarRemap();
 ///////////////////////////////////////////////////////////////////////////////////////////
             //Ctrl Logic
             if(Status_NPRRun == 0)
@@ -309,54 +309,34 @@ void RemCommVarRemap(void)
 	RemInputSum.UabPar = UabPar_rmsf *10;
 	RemInputSum.UbcPar = UbcPar_rmsf *10;
 	RemInputSum.UcaPar = UcaPar_rmsf *10;
-	RemInputSum.UaOut = UaOut_rmsf *10;
-	RemInputSum.UbOut = UbOut_rmsf *10;
-	RemInputSum.UcOut = UcOut_rmsf *10;
 	RemInputSum.UabOut = UabOut_rmsf *10;
 	RemInputSum.UbcOut = UbcOut_rmsf *10;
 	RemInputSum.UcaOut = UcaOut_rmsf *10;
-	RemInputSum.IaOut = IaOut_rmsf *10;
-	RemInputSum.IbOut = IbOut_rmsf *10;
-	RemInputSum.IcOut = IcOut_rmsf *10;
+	RemInputSum.Vol_Freq1= FpgaMotorFreq *10;
+	RemInputSum.IaOut = IaPar_rmsf *10;
+	RemInputSum.IbOut = IbPar_rmsf *10;
+	RemInputSum.IcOut = IcPar_rmsf *10;
 	RemInputSum.P_Sys = (s16)(P_Sys *10);
 	RemInputSum.Q_Sys = (s16)(Q_Sys *10);
 	RemInputSum.S_Sys = (s16)(S_Sys *10);
 	RemInputSum.PF_Sys = (s16)(PF_Sys *100);
-	RemInputSum.Ublk = Uout_Imbalance *100;
-	RemInputSum.Iblk = Iout_Imbalance *100;
+	RemInputSum.UabOut2 = UabOut2_rmsf *10;
+	RemInputSum.UbcOut2 = UbcOut2_rmsf *10;
+	RemInputSum.UcaOut2 = UcaOut2_rmsf *10;
+	RemInputSum.Vol_Freq2= FpgaMotorFreq2 *10;
+	RemInputSum.IaOut2 = IaOut_rmsf *10;
+	RemInputSum.IbOut2 = IbOut_rmsf *10;
+	RemInputSum.IcOut2 = IcOut_rmsf *10;
+	RemInputSum.P_Sys2 = (s16)(P_Sys2 *10);
+	RemInputSum.Q_Sys2 = (s16)(Q_Sys2 *10);
+	RemInputSum.S_Sys2 = (s16)(S_Sys2 *10);
+	RemInputSum.PF_Sys2 = (s16)(PF_Sys2 *100);
 	RemInputSum.FLwater = FlowRate*10;
 }
 
 void DcsCommVarRemap(void)
 {
-	DcsInputSum.StaWord1.DataInt = MainStusWord.DataInt;
-	DcsInputSum.StaWord2.DataInt = MainSta2Word.DataInt;
-	DcsInputSum.FltWord1.DataInt = FaultWord1.DataInt;
-	DcsInputSum.FltWord2.DataInt = FaultWord2.DataInt;
-	DcsInputSum.AlmWord1.DataInt = AlarmWord1.DataInt;
-	DcsInputSum.AlmWord2.DataInt = AlarmWord2.DataInt;
-	DcsInputSum.UabSl = UabSl_rmsf *10;
-	DcsInputSum.UbcSl = UbcSl_rmsf *10;
-	DcsInputSum.UcaSl  = UcaSl_rmsf *10;
-	DcsInputSum.UabPar = UabPar_rmsf *10;
-	DcsInputSum.UbcPar = UbcPar_rmsf *10;
-	DcsInputSum.UcaPar = UcaPar_rmsf *10;
-	DcsInputSum.UaOut = UaOut_rmsf *10;
-	DcsInputSum.UbOut = UbOut_rmsf *10;
-	DcsInputSum.UcOut = UcOut_rmsf *10;
-	DcsInputSum.UabOut = UabOut_rmsf *10;
-	DcsInputSum.UbcOut = UbcOut_rmsf *10;
-	DcsInputSum.UcaOut = UcaOut_rmsf *10;
-	DcsInputSum.IaOut = IaOut_rmsf *10;
-	DcsInputSum.IbOut = IbOut_rmsf *10;
-	DcsInputSum.IcOut = IcOut_rmsf *10;
-	DcsInputSum.P_Sys = P_Sys *10;
-	DcsInputSum.Q_Sys = Q_Sys *10;
-	DcsInputSum.S_Sys = S_Sys *10;
-	DcsInputSum.PF_Sys = PF_Sys *100;
-	DcsInputSum.Ublk = Uout_Imbalance *100;
-	DcsInputSum.Iblk = Iout_Imbalance *100;
-	DcsInputSum.FLwater = FlowRate*10;
+
 }
 /******************************************************************/
 void FunFaultReact(void)
@@ -1418,27 +1398,27 @@ void GetVoltCurr(void)
 
     pwr_buf_idx = (pwr_buf_idx + 1) % PWM_SAMPLE_SIZE;
 
-    UabSl_rmsf = UabSl_rmsf * 0.9999 + fabsf((float)UabSl_rms * 0.0000000947);//1.1592/12*0.0001/100 矫正系数/12数组*0.0001滤波/100 AD的移位恢复
-    UbcSl_rmsf = UbcSl_rmsf * 0.9999 + fabsf((float)UbcSl_rms * 0.0000000947);
-    UcaSl_rmsf = UcaSl_rmsf * 0.9999 + fabsf((float)UcaSl_rms * 0.0000000947);
+    UabSl_rmsf = UabSl_rmsf * 0.9999 + fabsf((float)UabSl_rms * 0.0000000955);//1.1592/12*0.0001/100 矫正系数/12数组*0.0001滤波/100 AD的移位恢复
+    UbcSl_rmsf = UbcSl_rmsf * 0.9999 + fabsf((float)UbcSl_rms * 0.0000000955);
+    UcaSl_rmsf = UcaSl_rmsf * 0.9999 + fabsf((float)UcaSl_rms * 0.0000000955);
 
     UabPar_rmsf = UabPar_rmsf * 0.9999 + fabsf((float)UabPar_rms * 0.0000000955);
     UbcPar_rmsf = UbcPar_rmsf * 0.9999 + fabsf((float)UbcPar_rms * 0.0000000955);
     UcaPar_rmsf = UcaPar_rmsf * 0.9999 + fabsf((float)UcaPar_rms * 0.0000000955);
 
-    IaOvh_rmsf = IaOvh_rmsf * 0.9999 + fabsf((float)IaOvh_rms * 0.0000000937);
-    IbOvh_rmsf = IbOvh_rmsf * 0.9999 + fabsf((float)IbOvh_rms * 0.0000000937);
-    IcOvh_rmsf = IcOvh_rmsf * 0.9999 + fabsf((float)IcOvh_rms * 0.0000000937);
+    IaOvh_rmsf = IaOvh_rmsf * 0.9999 + fabsf((float)IaOvh_rms * 0.0000000966);
+    IbOvh_rmsf = IbOvh_rmsf * 0.9999 + fabsf((float)IbOvh_rms * 0.0000000966);
+    IcOvh_rmsf = IcOvh_rmsf * 0.9999 + fabsf((float)IcOvh_rms * 0.0000000955);
 
     IaPar_rmsf = IaPar_rmsf * 0.9999 + fabsf((float)IaPar_rms * 0.0000000966);
     IbPar_rmsf = IbPar_rmsf * 0.9999 + fabsf((float)IbPar_rms * 0.0000000966);
-    IcPar_rmsf = IcPar_rmsf * 0.9999 + fabsf((float)IcPar_rms * 0.0000000947);
+    IcPar_rmsf = IcPar_rmsf * 0.9999 + fabsf((float)IcPar_rms * 0.0000000955);
 
-    UaOut_rmsf = UaOut_rmsf * 0.9999 + fabsf((float)UaOut_rms * 0.0000000966);
-    UbOut_rmsf = UbOut_rmsf * 0.9999 + fabsf((float)UbOut_rms * 0.0000000947);
-    UcOut_rmsf = UcOut_rmsf * 0.9999 + fabsf((float)UcOut_rms * 0.0000000947);
+    UaOut_rmsf = UaOut_rmsf * 0.9999 + fabsf((float)UaOut_rms * 0.0000000970);
+    UbOut_rmsf = UbOut_rmsf * 0.9999 + fabsf((float)UbOut_rms * 0.0000000966);
+    UcOut_rmsf = UcOut_rmsf * 0.9999 + fabsf((float)UcOut_rms * 0.0000000966);
 
-    UabOut_rmsf = UabOut_rmsf * 0.9999 + fabsf((float)UabOut_rms * 0.0000000966);
+    UabOut_rmsf = UabOut_rmsf * 0.9999 + fabsf((float)UabOut_rms * 0.0000000970);
     UbcOut_rmsf = UbcOut_rmsf * 0.9999 + fabsf((float)UbcOut_rms * 0.0000000966);
     UcaOut_rmsf = UcaOut_rmsf * 0.9999 + fabsf((float)UcaOut_rms * 0.0000000966);
 

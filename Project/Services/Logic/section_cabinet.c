@@ -350,10 +350,6 @@ Cabinet_SetCabinetReset(CabinetContext_t* Context)
     tmp_sync_state.section_status.bit.grid_connection_request = 0;
     CAN_Adapter_SetCommSectionToSync(tmp_sync_state);
     Cabinet_ResetFromEmergency(Context);
-    Context->switch_list.single_switch = SWITCH_OFF;
-    Context->switch_list.bus1_switch = SWITCH_OFF;
-    Context->switch_control(DO_ID_RESET,SWITCH_ON);
-    Context->emergency_stop_status = false;            // 急停状态
     Context->degauss1_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
     Context->degauss2_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
     Context->flt_degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
@@ -639,11 +635,16 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_SINGLE);
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_PARALLEL);
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_SHORT);
+            (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_SHORT2);
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_RESET);
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP1);
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP2);
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP3);
             (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP4);
+            (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP5);
+            (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP6);
+            (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP7);
+            (void)UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP8);
             gAutoRequestParallelCount = 0;
             Context->recovery_degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_START;
             Context->fault_recovery_state = AUTO_RECOVERY_IDLE;
@@ -1564,6 +1565,9 @@ Cabinet_ResetFromEmergency(CabinetContext_t* Context)
     Context->target_state = CABINET_STATE_INVALID;
     Context->emergency_stop_status = false;
 
+    Context->switch_list.single_switch = SWITCH_OFF;
+    Context->switch_list.bus1_switch = SWITCH_OFF;
+
     return RESULT_SUCCESS;
 }
 
@@ -1582,6 +1586,9 @@ Cabinet_BackToStandby(CabinetContext_t* Context)
 
     Context->state = CABINET_STATE_STANDBY;
     Context->target_state = CABINET_STATE_INVALID;
+
+    Context->switch_list.single_switch = SWITCH_OFF;
+    Context->switch_list.bus1_switch = SWITCH_OFF;
 
     return RESULT_SUCCESS;
 }
@@ -1602,6 +1609,9 @@ Cabinet_BackToSingle(CabinetContext_t* Context)
     Context->state = CABINET_STATE_SINGLE;
     Context->target_state = CABINET_STATE_INVALID;
 
+    Context->switch_list.single_switch = SWITCH_ON;
+    Context->switch_list.bus1_switch = SWITCH_OFF;
+
     return RESULT_SUCCESS;
 }
 
@@ -1621,6 +1631,9 @@ Cabinet_BackToParallel(CabinetContext_t* Context)
     Context->state = CABINET_STATE_PARALLEL;
     Context->target_state = CABINET_STATE_INVALID;
 
+    Context->switch_list.single_switch = SWITCH_OFF;
+    Context->switch_list.bus1_switch = SWITCH_ON;
+
     return RESULT_SUCCESS;
 }
 
@@ -1639,6 +1652,9 @@ Cabinet_BackToBackup(CabinetContext_t* Context)
 
     Context->state = CABINET_STATE_BACKUP;
     Context->target_state = CABINET_STATE_INVALID;
+
+    Context->switch_list.single_switch = SWITCH_ON;
+    Context->switch_list.bus1_switch = SWITCH_ON;
 
     return RESULT_SUCCESS;
 }
@@ -2096,8 +2112,8 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
         tmp_cap_switch[6] = UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP7);
         if (tmp_cap_switch[6] == 1)
         {
-            Cap_Ctrl_Word.DataBit.Bit8 = !Cap_Ctrl_Word.DataBit.Bit8;
-            if (Cap_Ctrl_Word.DataBit.Bit8 == 1)
+            Cap_Ctrl_Word.DataBit.Bit9 = !Cap_Ctrl_Word.DataBit.Bit9;
+            if (Cap_Ctrl_Word.DataBit.Bit9 == 1)
             {
                 Context->switch_control(DO_ID_A3QR11, SWITCH_ON);
             }
@@ -2110,8 +2126,8 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
         tmp_cap_switch[7] = UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_ID_REM_CAP8);
         if (tmp_cap_switch[7] == 1)
         {
-            Cap_Ctrl_Word.DataBit.Bit9 = !Cap_Ctrl_Word.DataBit.Bit9;
-            if (Cap_Ctrl_Word.DataBit.Bit9 == 1)
+            Cap_Ctrl_Word.DataBit.Bit10 = !Cap_Ctrl_Word.DataBit.Bit10;
+            if (Cap_Ctrl_Word.DataBit.Bit10 == 1)
             {
                 Context->switch_control(DO_ID_A3QR12, SWITCH_ON);
             }
@@ -2378,30 +2394,6 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
         {
             Cap_Ctrl_Word.DataBit.Bit10 = 0;
             Context->switch_control(DO_ID_A3QR12, SWITCH_OFF);
-        }
-    }
-    // 连接单机/并机电路
-    if ((Context->switch_list.A3QS1_switch == SWITCH_ON) &&
-        (Context->switch_list.A3K17_switch == SWITCH_OFF))
-    {
-        // 工作回路，但检修有电
-		if ((IaPar_rmsf > 100) ||
-            (IbPar_rmsf > 100) ||
-            (IcPar_rmsf > 100))
-        {
-            Cabinet_ResetFromEmergency(Context);
-        }
-    }
-
-    if ((Context->switch_list.A3QS4_switch == SWITCH_ON) &&
-        (Context->switch_list.A3K19_switch == SWITCH_OFF))
-    {
-        // 工作回路，但检修有电
-		if ((IaOvh_rmsf > 100) ||
-            (IbOvh_rmsf > 100) ||
-            (IcOvh_rmsf > 100))
-        {
-            Cabinet_ResetFromEmergency(Context);
         }
     }
 
