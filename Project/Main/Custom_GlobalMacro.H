@@ -15,7 +15,7 @@ union Remote_Ctrl_Word_Type
 		unsigned rem_parallel_start:	1;		// 0:NoAct 1:enable
 		unsigned rem_parallel_stop:		1;		// 0:NoAct 1:enable
 		unsigned rem_short_start:		1;		// 0:NoAct 1:enable
-		unsigned rem_short_stop:		1;		// 0:NoAct 1:enable
+		unsigned rem_short2_start:		1;		// 0:NoAct 1:enable
 		unsigned ComCut:		        2;		// 0:NoAct 1:Comm 2:Cut 3:Invalid
 		unsigned Reset:			        1;		// 0:NoAct 1:enable
 		unsigned Rsvd:			        3;		//

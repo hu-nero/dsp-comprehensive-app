@@ -131,7 +131,7 @@ extern int CPLDSWVerRead(void);
 #define IO_ParaQR2_Feed					IOInput2.DataBit.Bit7
 #define IO_DgssQS3_Feed					IOInput2.DataBit.Bit8
 #define IO_DgssKM2_Feed					IOInput2.DataBit.Bit9
-#define IO_Dgss2Ctrl_Feed				IOInput2.DataBit.Bit10
+#define IO_Dgss2Ctrl_Feed				IOInput4.DataBit.Bit0
 
 #define IO_CompCap2QS5_Feed				IOInput3.DataBit.Bit0
 #define IO_Dgss2QS6_Feed				IOInput3.DataBit.Bit1

@@ -52,6 +52,7 @@ float P_Ovh2=0, Q_Ovh2=0, S_Ovh2=0, PF_Ovh2=0;
 float P_Sys2=0, Q_Sys2=0, S_Sys2=0, PF_Sys2=0;
 
 int Flag_RmsBufFull=0;
+int Flag_RmsBufFull2=0;
 long UabSl_HalfMemory[12], UbcSl_HalfMemory[12], UcaSl_HalfMemory[12];
 long UabPar_HalfMemory[12], UbcPar_HalfMemory[12], UcaPar_HalfMemory[12];
 long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12];
@@ -71,7 +72,6 @@ long long P_inst2_buf[12] = {0};
 long long Q_inst2_buf[12] = {0};
 long long P_sum2 = 0.0;
 long long Q_sum2 = 0.0;
-int   pwr_buf_idx2 = 0;
 unsigned int clear_sample_count;
 unsigned int clear_sample_flag;
 unsigned int flag_EPWM1_INT_Underflow=0;

@@ -58,13 +58,11 @@ UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_Adapter_SwitchType_t Type)
             break;
         case UART485_ID_REM_SHORT:
             {
-                if ((gRemSwitchCtrlWord.CtrlWord.bit.rem_short_start == 1) &&
-                    (gRemSwitchCtrlWord.CtrlWord.bit.rem_short_stop == 0))
+                if (gRemSwitchCtrlWord.CtrlWord.bit.rem_short_start == 1)
                 {
                     state = 1;
                 }
-                else if ((gRemSwitchCtrlWord.CtrlWord.bit.rem_short_start == 0) &&
-                    (gRemSwitchCtrlWord.CtrlWord.bit.rem_short_stop == 1))
+                else if (gRemSwitchCtrlWord.CtrlWord.bit.rem_short_start == 0)
                 {
                     state = 2;
                 }
@@ -73,7 +71,23 @@ UART485_Adapter_GetRemoteSwitchCtrlStatus(UART485_Adapter_SwitchType_t Type)
                     state = 0;
                 }
                 gRemSwitchCtrlWord.CtrlWord.bit.rem_short_start = 0;
-                gRemSwitchCtrlWord.CtrlWord.bit.rem_short_stop = 0;
+            }
+            break;
+        case UART485_ID_REM_SHORT2:
+            {
+                if (gRemSwitchCtrlWord.CtrlWord.bit.rem_short2_start == 1)
+                {
+                    state = 1;
+                }
+                else if (gRemSwitchCtrlWord.CtrlWord.bit.rem_short2_start == 0)
+                {
+                    state = 2;
+                }
+                else
+                {
+                    state = 0;
+                }
+                gRemSwitchCtrlWord.CtrlWord.bit.rem_short2_start = 0;
             }
             break;
         case UART485_ID_REM_RESET:
@@ -290,17 +304,22 @@ UART485_Adapter_MainLoop(void)
             gRemSwitchCtrlWord.CtrlWord.bit.rem_parallel_stop = 1;
         }
 
-        if ((RemHoldSum.CtrlWord.bit.rem_short_start == 1) &&
-            (RemHoldSum.CtrlWord.bit.rem_short_stop == 0))
+        if (RemHoldSum.CtrlWord.bit.rem_short_start == 1)
         {
             gRemSwitchCtrlWord.CtrlWord.bit.rem_short_start = 1;
-            gRemSwitchCtrlWord.CtrlWord.bit.rem_short_stop = 0;
         }
-        else if ((RemHoldSum.CtrlWord.bit.rem_short_start == 0) &&
-            (RemHoldSum.CtrlWord.bit.rem_short_stop == 1))
+        else if (RemHoldSum.CtrlWord.bit.rem_short_start == 0)
         {
             gRemSwitchCtrlWord.CtrlWord.bit.rem_short_start = 0;
-            gRemSwitchCtrlWord.CtrlWord.bit.rem_short_stop = 1;
+        }
+
+        if (RemHoldSum.CtrlWord.bit.rem_short2_start == 1)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_short2_start = 1;
+        }
+        else if (RemHoldSum.CtrlWord.bit.rem_short2_start == 0)
+        {
+            gRemSwitchCtrlWord.CtrlWord.bit.rem_short2_start = 0;
         }
 
         if (RemHoldSum.CtrlWord.bit.Reset == 1)

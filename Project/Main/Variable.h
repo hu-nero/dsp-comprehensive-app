@@ -74,6 +74,7 @@ extern float P_Ovh2, Q_Ovh2, S_Ovh2, PF_Ovh2;
 extern float P_Sys2, Q_Sys2, S_Sys2, PF_Sys2;
 
 extern int Flag_RmsBufFull;
+extern int Flag_RmsBufFull2;
 extern long UabSl_HalfMemory[12], UbcSl_HalfMemory[12], UcaSl_HalfMemory[12];
 extern long UabPar_HalfMemory[12], UbcPar_HalfMemory[12], UcaPar_HalfMemory[12];
 extern long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12];
@@ -93,7 +94,6 @@ extern long long P_inst2_buf[12];
 extern long long Q_inst2_buf[12];
 extern long long P_sum2;
 extern long long Q_sum2;
-extern int   pwr_buf_idx2;
 
 extern unsigned int clear_sample_count;
 extern unsigned int clear_sample_flag;

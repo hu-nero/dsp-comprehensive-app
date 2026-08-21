@@ -202,32 +202,6 @@ void
 CAN_App_Switch_Init(void)
 {
     uint16_t i,id;
-    /*uint64_t state = 0;*/
-    /*IO_Scan();*/
-    /*// 底板IO*/
-    /*Hardware_SwitchControl(DO_ID_REMOTE_SINGLE_CTRL_FEED,SWITCH_ON);   // 本地远端*/
-    /*Hardware_SwitchControl(DO_ID_K2,SWITCH_ON);          // 1号消磁指示灯*/
-    /*Hardware_SwitchControl(DO_ID_A3QF1,SWITCH_ON);       // 单机QF1*/
-    /*Hardware_SwitchControl(DO_ID_REMOTE_PARALEL_CTRL_FEED,SWITCH_ON);      // 消磁按键K5*/
-    /*Hardware_SwitchControl(DO_ID_A3QF2,SWITCH_ON);       // 并机QF2*/
-    /*Hardware_SwitchControl(DO_ID_A3QR8,SWITCH_ON);       // 2号消磁回路QR8*/
-    /*Hardware_SwitchControl(DO_ID_A3QR3,SWITCH_ON);       // 1号消磁回路QR3*/
-    /*Hardware_SwitchControl(DO_ID_A3QR4,SWITCH_ON);       // 补偿电容QR4*/
-    /*Hardware_SwitchControl(DO_ID_A3QR5,SWITCH_ON);       // 补偿电容QR5*/
-    /*Hardware_SwitchControl(DO_ID_A3QR6,SWITCH_ON);       // 补偿电容QR6*/
-    /*Hardware_SwitchControl(DO_ID_A3QR7,SWITCH_ON);       // 补偿电容QR7*/
-    /*Hardware_SwitchControl(DO_ID_K14,SWITCH_ON);         // 2号消磁指示灯*/
-    /*Hardware_SwitchControl(DO_ID_RUNLED,SWITCH_ON);      // 补偿电容QR7*/
-    /*Hardware_SwitchControl(DO_ID_FLTLED,SWITCH_ON);      // 补偿电容QR7*/
-    /*// 扩展板IO*/
-    /*Hardware_SwitchControl(DO_ID_A3QR9,SWITCH_ON);       // 补偿电容QR9*/
-    /*Hardware_SwitchControl(DO_ID_A3QR10,SWITCH_ON);      // 补偿电容QR10*/
-    /*Hardware_SwitchControl(DO_ID_A3QR11,SWITCH_ON);      // 补偿电容QR11*/
-    /*Hardware_SwitchControl(DO_ID_A3QR12,SWITCH_ON);      // 补偿电容QR12*/
-    /*Hardware_SwitchControl(DO_ID_A3QR1,SWITCH_ON);       // 单机QR1*/
-    /*Hardware_SwitchControl(DO_ID_A3QR2,SWITCH_ON);       // 并机QR2*/
-    /*IO_Scan();*/
-    for(i=0;i<50000;i++)
     Hardware_SwitchControl(DO_ID_REMOTE_SINGLE_CTRL_FEED,SWITCH_OFF);   // 本地远端
     Hardware_SwitchControl(DO_ID_K2,SWITCH_OFF);          // 一号消磁指示灯
     Hardware_SwitchControl(DO_ID_A3QF1,SWITCH_OFF);       // 单机QF1
@@ -249,153 +223,140 @@ CAN_App_Switch_Init(void)
     Hardware_SwitchControl(DO_ID_A3QR12,SWITCH_OFF);      // 补偿电容QR12
     Hardware_SwitchControl(DO_ID_A3QR1,SWITCH_OFF);       // 单机QR1
     Hardware_SwitchControl(DO_ID_A3QR2,SWITCH_OFF);       // 并机QR2
+    {
+        if (Cap_Ctrl_Word.DataBit.Bit0 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit0 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR4, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit0 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR4, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit1 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit1 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR5, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit1 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR5, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit2 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit2 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR6, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit2 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR6, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit3 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit3 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR7, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit3 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR7, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit7 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit7 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR9, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit7 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR9, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit8 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit8 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR10, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit8 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR10, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit9 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit9 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR11, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit9 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR11, SWITCH_OFF);
+        }
+
+        if (Cap_Ctrl_Word.DataBit.Bit10 == 1)
+        {
+            Cap_Ctrl_Word.DataBit.Bit10 = 1;
+            Hardware_SwitchControl(DO_ID_A3QR12, SWITCH_ON);
+        }
+        else
+        {
+            Cap_Ctrl_Word.DataBit.Bit10 = 0;
+            Hardware_SwitchControl(DO_ID_A3QR12, SWITCH_OFF);
+        }
+    }
+
+    // 读取面板、柜体开关状态
+    g_cabinet_context.switch_list.manual_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_LOCALREMOTE);
+    g_cabinet_context.switch_list.emergency_stop_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_EMERGENCY_STOP);
+    // 读取内部开关状态
+    g_cabinet_context.switch_list.A3QS1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS1);
+    g_cabinet_context.switch_list.A3K17_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3K17);
+    g_cabinet_context.switch_list.A3QS2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS2);
+    g_cabinet_context.switch_list.A3QS3_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS3);
+    g_cabinet_context.switch_list.A3QF1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QF1);
+    g_cabinet_context.switch_list.A3QF2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QF2);
+    g_cabinet_context.switch_list.A3QF3_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QF3);
+    g_cabinet_context.switch_list.A3QR1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QR1);
+    g_cabinet_context.switch_list.A3QR2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QR2);
+
+    g_cabinet_context.switch_list.A3QS4_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS4);
+    g_cabinet_context.switch_list.A3K19_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3K19);
+    g_cabinet_context.switch_list.A3QS5_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS5);
+    g_cabinet_context.switch_list.A3QS6_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS6);
+
+    g_cabinet_context.switch_list.A3QS7_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS7_1);            // JH01/1
+    g_cabinet_context.switch_list.A3QS7_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS7_2);            // JH01/2
+    g_cabinet_context.switch_list.A3QS8_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS8_1);            // JH02/1
+    g_cabinet_context.switch_list.A3QS8_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS8_2);            // JH02/2
+    g_cabinet_context.switch_list.A3QS9_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS9_1);            // JH03/1
+    g_cabinet_context.switch_list.A3QS9_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS9_2);            // JH03/2
+    g_cabinet_context.switch_list.A3QS10_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS10_1);          // JH04/1
+    g_cabinet_context.switch_list.A3QS10_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS10_2);          // JH04/2
+    g_cabinet_context.switch_list.A3QS11_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS11_1);          // JH05/1
+    g_cabinet_context.switch_list.A3QS11_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS11_2);          // JH05/2
+    g_cabinet_context.switch_list.A3QS12_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS12_1);          // JH06/1
+    g_cabinet_context.switch_list.A3QS12_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS12_2);          // JH06/2
+    g_cabinet_context.switch_list.A3QS13_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS13_1);          // JH07/1
+    g_cabinet_context.switch_list.A3QS13_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS13_2);          // JH07/2
+    g_cabinet_context.switch_list.A3QS14_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS14_1);          // JH08/1
+    g_cabinet_context.switch_list.A3QS14_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS14_2);          // JH08/2
+    g_cabinet_context.switch_list.A3QS15_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS15_1);          // JH09/1
+    g_cabinet_context.switch_list.A3QS15_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS15_2);          // JH09/2
+    g_cabinet_context.switch_list.A3QS16_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS16_1);          // JH10/1
+    g_cabinet_context.switch_list.A3QS16_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS16_2);          // JH10/2
+    g_cabinet_context.switch_list.A3QS17_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS17_1);          // JH11/1
+    g_cabinet_context.switch_list.A3QS17_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS17_2);          // JH11/2
+    g_cabinet_context.switch_list.A3QS18_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS18_1);          // JH12/1
+    g_cabinet_context.switch_list.A3QS18_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS18_2);          // JH12/2
     IO_Scan();
-
-    /*IO_Scan();*/
-    /*Hardware_SwitchControl(DO_ID_A3QF1,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_A3QF2,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_A3QR1,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_A3QR2,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_A3QR3,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_A3QR8,SWITCH_OFF);*/
-    /*{*/
-        /*if (Cap_Ctrl_Word.DataBit.Bit0 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit0 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR4, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit0 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR4, SWITCH_OFF);*/
-        /*}*/
-
-        /*if (Cap_Ctrl_Word.DataBit.Bit1 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit1 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR5, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit1 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR5, SWITCH_OFF);*/
-        /*}*/
-
-        /*if (Cap_Ctrl_Word.DataBit.Bit2 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit2 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR6, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit2 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR6, SWITCH_OFF);*/
-        /*}*/
-
-        /*if (Cap_Ctrl_Word.DataBit.Bit3 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit3 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR7, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit3 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR7, SWITCH_OFF);*/
-        /*}*/
-
-        /*if (Cap_Ctrl_Word.DataBit.Bit7 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit7 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR9, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit7 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR9, SWITCH_OFF);*/
-        /*}*/
-
-        /*if (Cap_Ctrl_Word.DataBit.Bit8 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit8 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR10, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit8 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR10, SWITCH_OFF);*/
-        /*}*/
-
-        /*if (Cap_Ctrl_Word.DataBit.Bit9 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit9 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR11, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit9 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR11, SWITCH_OFF);*/
-        /*}*/
-
-        /*if (Cap_Ctrl_Word.DataBit.Bit10 == 1)*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit10 = 1;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR12, SWITCH_ON);*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*Cap_Ctrl_Word.DataBit.Bit10 = 0;*/
-            /*Hardware_SwitchControl(DO_ID_A3QR12, SWITCH_OFF);*/
-        /*}*/
-    /*}*/
-
-    /*Hardware_SwitchControl(DO_ID_REMOTE_SINGLE_CTRL_FEED,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_REMOTE_PARALEL_CTRL_FEED,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_K2,SWITCH_OFF);*/
-    /*Hardware_SwitchControl(DO_ID_K14,SWITCH_OFF);*/
-    /*// 读取面板、柜体开关状态*/
-    /*g_cabinet_context.switch_list.manual_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_LOCALREMOTE);*/
-    /*g_cabinet_context.switch_list.emergency_stop_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_EMERGENCY_STOP);*/
-    /*// 读取内部开关状态*/
-    /*g_cabinet_context.switch_list.A3QS1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS1);*/
-    /*g_cabinet_context.switch_list.A3K17_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3K17);*/
-    /*g_cabinet_context.switch_list.A3QS2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS2);*/
-    /*g_cabinet_context.switch_list.A3QS3_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS3);*/
-    /*g_cabinet_context.switch_list.A3QF1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QF1);*/
-    /*g_cabinet_context.switch_list.A3QF2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QF2);*/
-    /*g_cabinet_context.switch_list.A3QF3_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QF3);*/
-    /*g_cabinet_context.switch_list.A3QR1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QR1);*/
-    /*g_cabinet_context.switch_list.A3QR2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QR2);*/
-
-    /*g_cabinet_context.switch_list.A3QS4_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS4);*/
-    /*g_cabinet_context.switch_list.A3K19_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3K19);*/
-    /*g_cabinet_context.switch_list.A3QS5_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS5);*/
-    /*g_cabinet_context.switch_list.A3QS6_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS6);*/
-
-    /*g_cabinet_context.switch_list.A3QS7_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS7_1);            // JH01/1*/
-    /*g_cabinet_context.switch_list.A3QS7_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS7_2);            // JH01/2*/
-    /*g_cabinet_context.switch_list.A3QS8_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS8_1);            // JH02/1*/
-    /*g_cabinet_context.switch_list.A3QS8_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS8_2);            // JH02/2*/
-    /*g_cabinet_context.switch_list.A3QS9_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS9_1);            // JH03/1*/
-    /*g_cabinet_context.switch_list.A3QS9_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS9_2);            // JH03/2*/
-    /*g_cabinet_context.switch_list.A3QS10_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS10_1);          // JH04/1*/
-    /*g_cabinet_context.switch_list.A3QS10_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS10_2);          // JH04/2*/
-    /*g_cabinet_context.switch_list.A3QS11_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS11_1);          // JH05/1*/
-    /*g_cabinet_context.switch_list.A3QS11_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS11_2);          // JH05/2*/
-    /*g_cabinet_context.switch_list.A3QS12_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS12_1);          // JH06/1*/
-    /*g_cabinet_context.switch_list.A3QS12_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS12_2);          // JH06/2*/
-    /*g_cabinet_context.switch_list.A3QS13_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS13_1);          // JH07/1*/
-    /*g_cabinet_context.switch_list.A3QS13_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS13_2);          // JH07/2*/
-    /*g_cabinet_context.switch_list.A3QS14_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS14_1);          // JH08/1*/
-    /*g_cabinet_context.switch_list.A3QS14_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS14_2);          // JH08/2*/
-    /*g_cabinet_context.switch_list.A3QS15_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS15_1);          // JH09/1*/
-    /*g_cabinet_context.switch_list.A3QS15_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS15_2);          // JH09/2*/
-    /*g_cabinet_context.switch_list.A3QS16_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS16_1);          // JH10/1*/
-    /*g_cabinet_context.switch_list.A3QS16_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS16_2);          // JH10/2*/
-    /*g_cabinet_context.switch_list.A3QS17_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS17_1);          // JH11/1*/
-    /*g_cabinet_context.switch_list.A3QS17_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS17_2);          // JH11/2*/
-    /*g_cabinet_context.switch_list.A3QS18_1_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS18_1);          // JH12/1*/
-    /*g_cabinet_context.switch_list.A3QS18_2_switch = (SwitchState_t)Hardware_SwitchFeed(DI_ID_A3QS18_2);          // JH12/2*/
-    /*IO_Scan();*/
 }
 
 void

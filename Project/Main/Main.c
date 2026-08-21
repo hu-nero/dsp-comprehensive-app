@@ -118,11 +118,6 @@ void main(void)
 	CAN_App_Init();
     CAN_App_Switch_Init();
     hal_timer0_callback_set(Main_BaseMs_Handler);
-    /*for(; ;)*/
-    /*{*/
-            /*CAN_App_Switch_Init();*/
-            /*CAN_App_MainLoop();*/
-    /*}*/
     for(; ;)
     {
         CAN_App_RxLoop();
@@ -137,8 +132,8 @@ void main(void)
         Modbus_Send_To_HMI();
         Sci_Modbus_RxData(&ScibRegs, Modbus_RecvBuffer, &Modbus_RecvTail, Modbus_Recv_BUFF_SIZE);
         ModbusRTU_Protocol(Modbus_RecvBuffer, &Modbus_RecvFront, Modbus_RecvTail, Modbus_Recv_BUFF_SIZE, Modbus_SendBuffer);
-        Sci_Modbus_SendArray_loop(&ScibRegs, Modbus_SendBuffer);
         Modbus_Recv_For_HMI();
+        Sci_Modbus_SendArray_loop(&ScibRegs, Modbus_SendBuffer);
 #endif
         ///////////////////////////////////////////////////////////////////////////////
         /*Sci_DCS_RxData(&SciaRegs, MbsDcs_RecvBuffer, &MbsDcs_RecvTail, Modbus_Recv_BUFF_SIZE);*/
@@ -184,7 +179,7 @@ void main(void)
             SysCnt_1sOld = SysCnt_1s;
             FunStatusUpdate();
             CalImbalance();
-            /*npr_1s_protection();*/
+            npr_1s_protection();
             MainStusWord.DataBit.Toggle ^= 1;
         }
         //////////////////////////////////////////////////////////////////////////////
@@ -504,7 +499,8 @@ void npr_1s_protection(void)
 	status1 = Cabinet_GetComPowerToSectionParamStatus1();
     status2 = Cabinet_GetComSyncToSectionStatus();
     status3 = Cabinet_GetComPowerToSectionStatus();
-    checkCircleStatus = ((MainSta2Word.DataBit.WorkLpQS1 == 0) && (MainSta2Word.DataBit.CheckLpQS1 == 1));
+    /*checkCircleStatus = ((MainSta2Word.DataBit.WorkLpQS1 == 0) && (MainSta2Word.DataBit.CheckLpQS1 == 1)) && ((status2>>9)&1);*/
+    checkCircleStatus = 0;
 	/////////////////////////////////////////////
 
     // 本地 且 单机,工况再从通信获取
@@ -1422,17 +1418,17 @@ void GetVoltCurr(void)
 
     pwr_buf_idx = (pwr_buf_idx + 1) % PWM_SAMPLE_SIZE;
 
-    UabSl_rmsf = UabSl_rmsf * 0.9999 + fabsf((float)UabSl_rms * 0.0000000966);//1.1592/12*0.0001/100 矫正系数/12数组*0.0001滤波/100 AD的移位恢复
+    UabSl_rmsf = UabSl_rmsf * 0.9999 + fabsf((float)UabSl_rms * 0.0000000947);//1.1592/12*0.0001/100 矫正系数/12数组*0.0001滤波/100 AD的移位恢复
     UbcSl_rmsf = UbcSl_rmsf * 0.9999 + fabsf((float)UbcSl_rms * 0.0000000947);
     UcaSl_rmsf = UcaSl_rmsf * 0.9999 + fabsf((float)UcaSl_rms * 0.0000000947);
 
-    UabPar_rmsf = UabPar_rmsf * 0.9999 + fabsf((float)UabPar_rms * 0.0000000966);
-    UbcPar_rmsf = UbcPar_rmsf * 0.9999 + fabsf((float)UbcPar_rms * 0.0000000947);
-    UcaPar_rmsf = UcaPar_rmsf * 0.9999 + fabsf((float)UcaPar_rms * 0.0000000947);
+    UabPar_rmsf = UabPar_rmsf * 0.9999 + fabsf((float)UabPar_rms * 0.0000000955);
+    UbcPar_rmsf = UbcPar_rmsf * 0.9999 + fabsf((float)UbcPar_rms * 0.0000000955);
+    UcaPar_rmsf = UcaPar_rmsf * 0.9999 + fabsf((float)UcaPar_rms * 0.0000000955);
 
-    IaOvh_rmsf = IaOvh_rmsf * 0.9999 + fabsf((float)IaOvh_rms * 0.0000000966);
-    IbOvh_rmsf = IbOvh_rmsf * 0.9999 + fabsf((float)IbOvh_rms * 0.0000000966);
-    IcOvh_rmsf = IcOvh_rmsf * 0.9999 + fabsf((float)IcOvh_rms * 0.0000000947);
+    IaOvh_rmsf = IaOvh_rmsf * 0.9999 + fabsf((float)IaOvh_rms * 0.0000000937);
+    IbOvh_rmsf = IbOvh_rmsf * 0.9999 + fabsf((float)IbOvh_rms * 0.0000000937);
+    IcOvh_rmsf = IcOvh_rmsf * 0.9999 + fabsf((float)IcOvh_rms * 0.0000000937);
 
     IaPar_rmsf = IaPar_rmsf * 0.9999 + fabsf((float)IaPar_rms * 0.0000000966);
     IbPar_rmsf = IbPar_rmsf * 0.9999 + fabsf((float)IbPar_rms * 0.0000000966);
@@ -1443,16 +1439,16 @@ void GetVoltCurr(void)
     UcOut_rmsf = UcOut_rmsf * 0.9999 + fabsf((float)UcOut_rms * 0.0000000947);
 
     UabOut_rmsf = UabOut_rmsf * 0.9999 + fabsf((float)UabOut_rms * 0.0000000966);
-    UbcOut_rmsf = UbcOut_rmsf * 0.9999 + fabsf((float)UbcOut_rms * 0.0000000947);
-    UcaOut_rmsf = UcaOut_rmsf * 0.9999 + fabsf((float)UcaOut_rms * 0.0000000947);
+    UbcOut_rmsf = UbcOut_rmsf * 0.9999 + fabsf((float)UbcOut_rms * 0.0000000966);
+    UcaOut_rmsf = UcaOut_rmsf * 0.9999 + fabsf((float)UcaOut_rms * 0.0000000966);
 
-    UaOut2_rmsf = UaOut2_rmsf * 0.9999 + fabsf((float)UaOut2_rms * 0.0000000966);
-    UbOut2_rmsf = UbOut2_rmsf * 0.9999 + fabsf((float)UbOut2_rms * 0.0000000947);
-    UcOut2_rmsf = UcOut2_rmsf * 0.9999 + fabsf((float)UcOut2_rms * 0.0000000947);
+    UaOut2_rmsf = UaOut2_rmsf * 0.9999 + fabsf((float)UaOut2_rms * 0.0000000937);
+    UbOut2_rmsf = UbOut2_rmsf * 0.9999 + fabsf((float)UbOut2_rms * 0.0000000955);
+    UcOut2_rmsf = UcOut2_rmsf * 0.9999 + fabsf((float)UcOut2_rms * 0.0000000937);
 
-    UabOut2_rmsf = UabOut2_rmsf * 0.9999 + fabsf((float)UabOut2_rms * 0.0000000966);
-    UbcOut2_rmsf = UbcOut2_rmsf * 0.9999 + fabsf((float)UbcOut2_rms * 0.0000000947);
-    UcaOut2_rmsf = UcaOut2_rmsf * 0.9999 + fabsf((float)UcaOut2_rms * 0.0000000947);
+    UabOut2_rmsf = UabOut2_rmsf * 0.9999 + fabsf((float)UabOut2_rms * 0.0000000937);
+    UbcOut2_rmsf = UbcOut2_rmsf * 0.9999 + fabsf((float)UbcOut2_rms * 0.0000000955);
+    UcaOut2_rmsf = UcaOut2_rmsf * 0.9999 + fabsf((float)UcaOut2_rms * 0.0000000937);
 
     P_Work = P_Work*0.9999 + (float)P_sum * 8.3333334e-10f; // x/12/10000/10000
     Q_Work = Q_Work*0.9999 + (float)Q_sum * 4.8112522e-10f; // x/12/10000/1.732/10000
@@ -1464,6 +1460,7 @@ void GetVoltCurr(void)
     {
         SysCnt_10msRmsCalc = 0;
         Flag_RmsBufFull = 1;
+        Flag_RmsBufFull2 = 1;
     }
 
     if( MainSta2Word.DataBit.WorkLpQS1 && (!MainSta2Word.DataBit.CheckLpQS1) )
@@ -1527,7 +1524,7 @@ void GetVoltCurr(void)
         {
             P_Sys2 = (P_Work2)*0.001073;
             Q_Sys2 = (Q_Work2)*0.001062;
-            if (Flag_RmsBufFull)
+            if (Flag_RmsBufFull2)
             {
                 // 视在功率
                 S_Work2 = P_Sys2*P_Sys2 + Q_Sys2*Q_Sys2;
@@ -1537,7 +1534,7 @@ void GetVoltCurr(void)
                 {
                     PF_Sys2 = P_Sys2 / S_Sys2;
                 }
-                Flag_RmsBufFull = 0;
+                Flag_RmsBufFull2 = 0;
             }
         }
         else
@@ -1554,7 +1551,7 @@ void GetVoltCurr(void)
         {
             P_Sys2 = (P_Work2)*0.001073;
             Q_Sys2 = (Q_Work2)*0.001062;
-            if (Flag_RmsBufFull)
+            if (Flag_RmsBufFull2)
             {
                 // 视在功率
                 S_Work2 = P_Sys2*P_Sys2 + Q_Sys2*Q_Sys2;
@@ -1564,7 +1561,7 @@ void GetVoltCurr(void)
                 {
                     PF_Sys2 = P_Sys2 / S_Sys2;
                 }
-                Flag_RmsBufFull = 0;
+                Flag_RmsBufFull2 = 0;
             }
         }
         else
