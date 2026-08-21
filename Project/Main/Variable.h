@@ -15,12 +15,13 @@ typedef struct
 	s16 UabSl, UbcSl, UcaSl;
 	s16 UabPar, UbcPar, UcaPar;
 	s16 UabOut, UbcOut, UcaOut;
-	s16 IaOut, IbOut, IcOut;
-	s16 UabOut2, UbcOut2, UcaOut2;
+    s16 Vol_Freq1,IaOut, IbOut;
+	s16 IcOut, P_Sys, Q_Sys;
+	s16 S_Sys, PF_Sys, UabOut2;
+	s16 UbcOut2, UcaOut2, Vol_Freq2;
 	s16 IaOut2, IbOut2, IcOut2;
-	s16 P_Sys, Q_Sys, S_Sys, PF_Sys;
-	s16 P_Sys2, Q_Sys2, S_Sys2, PF_Sys2;
-	s16 Vol_Freq1, Vol_Freq2, FLwater;
+	s16 P_Sys2, Q_Sys2, S_Sys2;
+	s16 PF_Sys2, FLwater;
 }	RemoteInput_t;
 
 extern RemoteInput_t RemInputSum, DcsInputSum;
