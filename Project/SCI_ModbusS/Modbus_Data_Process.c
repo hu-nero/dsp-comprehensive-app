@@ -3,6 +3,7 @@
 #include "Main\Comm_Variable.H"
 #include "SCI_ModbusS\Sci_Modbus_config.H"
 #include "GPIO\Custom_IOMacro.H"
+#include "SCI_Monitor\version.h"
 /***************************************************************************************************/
 extern int GroupCtrl[35];
 
@@ -37,7 +38,7 @@ void Modbus_Send_To_HMI(void)
 	InputRegBuf[26] = S_Sys2  *10;
 	InputRegBuf[27] = PF_Sys2 *100;
 	InputRegBuf[28] = FlowRate *10;
-	InputRegBuf[29] = 0;
+	InputRegBuf[29] = HMI_Ver;
 	InputRegBuf[30] = SysTime_Year;
 	InputRegBuf[31] = SysTime_Month;
 	InputRegBuf[32] = SysTime_Day;
