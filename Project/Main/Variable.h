@@ -22,6 +22,7 @@ typedef struct
 	s16 IaOut2, IbOut2, IcOut2;
 	s16 P_Sys2, Q_Sys2, S_Sys2;
 	s16 PF_Sys2, FLwater;
+	union DataBit_Type KnifeWord1, KnifeWord2;
 }	RemoteInput_t;
 
 extern RemoteInput_t RemInputSum, DcsInputSum;
@@ -612,12 +613,12 @@ extern float Curr_Har2_dLoop_Out, Curr_Har2_qLoop_Out;
 extern union Main_Control_Word_Type MainCtrlWord;
 extern union Main_Control_Word_Type MainCtrlWord_CAN;
 extern union Main_Control_Word_Type MainCtrlWord_PC;
-extern union NPR_Status_Word_Type MainStusWord,MainStusWordOld;
+extern union NPR_Status_Word_Type MainStusWord,MainStusWordOld,MainStusWordCtrl;
 extern union NPR_Status_Word2_Type MainSta2Word,MainSta2WordCtrl;
 extern union Control_Mode_Word_Type CtrlModeWord;
 extern int UnloadCtrl_PC;
 
-extern u16 FltCnt_OverTime_QR1,FltCnt_OverTime_QF1,FltCnt_OverTime_QF2,FltCnt_OverTime_QR2,FltCnt_OverTime_QR3;
+extern u16 FltCnt_OverTime_QR1,FltCnt_OverTime_QF1,FltCnt_OverTime_QF2,FltCnt_OverTime_QR2,FltCnt_OverTime_QR3,FltCnt_OverTime_QR8;
 // PowerRef
 extern float KVARRef_Sys, KWRefRef_Sys;
 extern float KVARRef_CAN, KWRefRef_CAN;

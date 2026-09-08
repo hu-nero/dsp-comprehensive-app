@@ -332,6 +332,9 @@ void RemCommVarRemap(void)
 	RemInputSum.S_Sys2 = (s16)(S_Sys2 *10);
 	RemInputSum.PF_Sys2 = (s16)(PF_Sys2 *100);
 	RemInputSum.FLwater = FlowRate*10;
+
+	RemInputSum.KnifeWord1.DataInt = SwitchWord5.DataInt;
+	RemInputSum.KnifeWord2.DataInt = SwitchWord6.DataInt;
 }
 
 void DcsCommVarRemap(void)
@@ -402,22 +405,30 @@ void FunStatusUpdate(void)
 {
 	MainStusWord.DataBit.LocRem = IO_LocRem_Feed;
 	MainStusWord.DataBit.Estop = IO_Estop_Feed;
+	MainStusWord.DataBit.PwrUps = IO_PwrUps_Feed;
+	MainStusWord.DataBit.PwrGrid = IO_PwrGrid_Feed;
+	MainStusWord.DataBit.ShockCarIn = IO_ShockCar_Feed;
+	MainStusWord.DataBit.CompCarIn = IO_CompCar_Feed;
+	MainStusWord.DataBit.DgssKM2 = IO_DgssKM2_Feed;
+	MainStusWord.DataBit.Cap5 = Cap_Ctrl_Word.DataBit.Bit7;
+	MainStusWord.DataBit.Cap6 = Cap_Ctrl_Word.DataBit.Bit8;
+	MainStusWord.DataBit.Cap7 = Cap_Ctrl_Word.DataBit.Bit9;
+	MainStusWord.DataBit.Cap8 = Cap_Ctrl_Word.DataBit.Bit10;
+
+	MainSta2Word.DataBit.SingQR1 = IO_SingQR1_Feed;
 	MainSta2Word.DataBit.SingQF1 = IO_SingQF1_Feed;
+	MainSta2Word.DataBit.ParaQR2 = IO_ParaQR2_Feed;
 	MainSta2Word.DataBit.ParaQF2 = IO_ParaQF2_Feed;
 	MainSta2Word.DataBit.WorkLpQS1 = IO_WorkLpQS1_Feed;
 	MainSta2Word.DataBit.CheckLpQS1 = IO_CheckLpQS1_Feed;
-	MainSta2Word.DataBit.WorkLp2QS4 = IO_WorkLp2QS4_Feed;
-	MainSta2Word.DataBit.CheckLp2QS4 = IO_CheckLp2QS4_Feed;
 	MainSta2Word.DataBit.CompCapQS2 = IO_CompCapQS2_Feed;
-	MainStusWord.DataBit.PwrUps = IO_PwrUps_Feed;
-	MainStusWord.DataBit.PwrGrid = IO_PwrGrid_Feed;
-	MainSta2Word.DataBit.DgssKM1 = IO_DgssKM1_Feed;
-	MainSta2Word.DataBit.DgssKM2 = IO_DgssKM2_Feed;
-	MainStusWord.DataBit.ShockCarIn = IO_ShockCar_Feed;
-	MainStusWord.DataBit.CompCarIn = IO_CompCar_Feed;
 	MainSta2Word.DataBit.DgssQS3 = IO_DgssQS3_Feed;
-	MainSta2Word.DataBit.SingQR1 = IO_SingQR1_Feed;
-	MainSta2Word.DataBit.ParaQR2 = IO_ParaQR2_Feed;
+	MainSta2Word.DataBit.DgssKM1 = IO_DgssKM1_Feed;
+	MainSta2Word.DataBit.Cap1 = Cap_Ctrl_Word.DataBit.Bit0;
+	MainSta2Word.DataBit.Cap2 = Cap_Ctrl_Word.DataBit.Bit1;
+	MainSta2Word.DataBit.Cap3 = Cap_Ctrl_Word.DataBit.Bit2;
+	MainSta2Word.DataBit.Cap4 = Cap_Ctrl_Word.DataBit.Bit3;
+
 
 	if((AlarmWord1.DataInt) || (AlarmWord2.DataInt))
 	{
@@ -1144,6 +1155,28 @@ void npr_1s_protection(void)
             }
         }
     }
+    if (MainStusWordCtrl.DataBit.DgssKM2 != MainStusWord.DataBit.DgssKM2)
+        {
+            if (FltCnt_OverTime_QR8 < 3)
+            {
+            	FltCnt_OverTime_QR8++;
+            }
+            else
+            {
+                AlarmWord_Map(22);
+            }
+        }
+        else
+        {
+            if (FltCnt_OverTime_QR8 > 0)
+            {
+            	FltCnt_OverTime_QR8--;
+                if (FltCnt_OverTime_QR8 == 0)
+                {
+                    AlarmWord_Clear(22);
+                }
+            }
+        }
 
     //////////////////////////////////////////////////////////
     if(MainStusWord.DataBit.PwrGrid)
@@ -1368,7 +1401,7 @@ void GetVoltCurr(void)
     Q_inst_buf[pwr_buf_idx] = q_inst;
     Q_sum += q_inst;
 
-    if( MainSta2Word.DataBit.WorkLp2QS4 || MainSta2Word.DataBit.CheckLp2QS4)
+    if( SwitchWord5.DataBit.EX2_DI_A3QS4 || SwitchWord5.DataBit.EX2_DI_A3K19)
     {
         p_inst2 = ((long long)UaOut2 * IaOvh + (long long)UbOut2 * IbOvh + (long long)UcOut2 * IcOvh);
         q_inst2 = ((long long)UbcOut2 * IaOvh + (long long)UcaOut2 * IbOvh+ (long long)UabOut2 * IcOvh);
@@ -1484,7 +1517,7 @@ void GetVoltCurr(void)
         }
     }
 
-    if( MainSta2Word.DataBit.WorkLp2QS4 && (!MainSta2Word.DataBit.CheckLp2QS4) )
+    if( SwitchWord5.DataBit.EX2_DI_A3QS4 && (!SwitchWord5.DataBit.EX2_DI_A3K19) )
     {
         if(MainSta2Word.DataBit.SingQF1 || MainSta2Word.DataBit.ParaQF2)
         {
@@ -1511,7 +1544,7 @@ void GetVoltCurr(void)
             PF_Sys2 = 0;
         }
     }
-    else if( (!MainSta2Word.DataBit.WorkLp2QS4) && (MainSta2Word.DataBit.CheckLp2QS4) )
+    else if( (!SwitchWord5.DataBit.EX2_DI_A3QS4) && (SwitchWord5.DataBit.EX2_DI_A3K19) )
     {
         if (vLine_max > 20)
         {
@@ -1572,7 +1605,7 @@ void CalImbalance(void)
     float volbalance1 = 0.0f, volbalance2 = 0.0f, imbalance1 = 0.0f, imbalance2 = 0.0f;
     bool vhas1 = false, vhas2 = false, ihas1 = false, ihas2 = false;
     bool work1 = MainSta2Word.DataBit.WorkLpQS1 && (!MainSta2Word.DataBit.CheckLpQS1);
-    bool work2 = MainSta2Word.DataBit.WorkLp2QS4 && (!MainSta2Word.DataBit.CheckLp2QS4);
+    bool work2 = SwitchWord5.DataBit.EX2_DI_A3QS4 && (!SwitchWord5.DataBit.EX2_DI_A3K19);
 
     // 相对地最低电压
     if (work1)

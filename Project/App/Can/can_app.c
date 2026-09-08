@@ -571,12 +571,12 @@ Hardware_SwitchControl(uint16_t SwitchId, SwitchState_t State)
                 if (State == SWITCH_ON)
                 {
                     IO_QR8Dgss_ON;
-                    MainSta2WordCtrl.DataBit.DgssKM2 = 1;
+                    MainStusWordCtrl.DataBit.DgssKM2 = 1;
                 }
                 else if (State == SWITCH_OFF)
                 {
                     IO_QR8Dgss_OFF;
-                    MainSta2WordCtrl.DataBit.DgssKM2 = 0;
+                    MainStusWordCtrl.DataBit.DgssKM2 = 0;
                 }
             }
             break;

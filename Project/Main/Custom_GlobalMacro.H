@@ -52,14 +52,19 @@ union NPR_Status_Word_Type
 	struct
 	{
 		unsigned LocRem:	1;			// bit0: 0-self 1-master
-		unsigned Running:	1;
-		unsigned Estop:		1;			// bit1: 0-mode1 1-mode2
-		unsigned PwrUps:	1;			// bit8: 0-normal 1-fastchar
-		unsigned PwrGrid:	1;			// bit9: 0-disconnect 1-connect
-		unsigned ShockCarIn:1;			// Bit11: 0-disconnect 1-connect
-		unsigned CompCarIn:	1;			// Bit12: 0-disconnect 1-connect
-		unsigned Rsvd:		6;
-		unsigned Alarm:		1;			// bit14:
+		unsigned Running:	1;          // bit1: 0-run 1-stop
+		unsigned Estop:		1;			// bit2: 0-mode1 1-mode2
+		unsigned PwrUps:	1;			// bit3: 0-normal 1-fastchar
+		unsigned PwrGrid:	1;			// bit4: 0-disconnect 1-connect
+		unsigned ShockCarIn:1;			// Bit5: 0-disconnect 1-connect
+		unsigned CompCarIn:	1;			// Bit6: 0-disconnect 1-connect
+		unsigned DgssKM2:	1;			// bit7:
+		unsigned Cap5:		1;			// bit8:
+		unsigned Cap6:		1;			// bit9:
+		unsigned Cap7:		1;			// bit10:
+		unsigned Cap8:		1;			// bit11:
+		unsigned Rsvd:		1;
+		unsigned Alarm:		1;			// bit13:
 		unsigned Fault:		1;			// bit14:
 		unsigned Toggle:	1;			// bit15: 0-low 1-high
 	}	DataBit;
@@ -77,12 +82,12 @@ union NPR_Status_Word2_Type
 		unsigned WorkLpQS1:	1;
 		unsigned CheckLpQS1:1;
 		unsigned CompCapQS2:1;
-		unsigned WorkLp2QS4:1;
-		unsigned CheckLp2QS4:1;
-		unsigned CompCap2QS5:1;
-		unsigned DgssQS3:	1;
-		unsigned DgssKM1:	1;
-		unsigned DgssKM2:	1;
+		unsigned DgssQS3:   1;
+		unsigned DgssKM1:   1;
+		unsigned Cap1:      1;
+		unsigned Cap2:      1;
+		unsigned Cap3:      1;
+		unsigned Cap4:      1;
 		unsigned ComSync:	1;
 		unsigned ComPwr:	1;
 		unsigned ComHMI:	1;
