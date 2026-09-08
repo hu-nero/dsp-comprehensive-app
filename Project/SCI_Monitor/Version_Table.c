@@ -44,7 +44,7 @@ Uint16  RTM_File_Ver[STRING_NUM] =
 };
 
 // DSP
-// SWC0500-00-DSP-35Q-V1.0.0
+// SWC0500-00-DSP-35Q-V1.3.00
 Uint16  Soft_Ver[STRING_NUM] =
 {
 	26,
@@ -59,7 +59,7 @@ Uint16  Soft_Ver[STRING_NUM] =
 	('5'<<0 | 'Q'<<8),
 	('-'<<0 | 'V'<<8),
 	('1'<<0 | '.'<<8),
-	('0'<<0 | '.'<<8),
+	('3'<<0 | '.'<<8),
 	('0'<<0 | '0'<<8),
 };
 
@@ -81,6 +81,6 @@ Uint16  FPGA_Ver[STRING_NUM] =
 	('0'<<0 | '1'<<8),
 };
 
-// 0831
-Uint16  HMI_Ver = 831;
+// 0904
+Uint16  HMI_Ver = 904;
 
