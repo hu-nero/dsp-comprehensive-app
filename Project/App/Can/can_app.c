@@ -25,7 +25,6 @@ static CabinetContext_t g_cabinet_context;
 // 硬件开关控制接口
 static ExecuteResult_t Hardware_SwitchControl(uint16_t SwitchId, SwitchState_t State);
 static uint16_t Hardware_SwitchFeed(uint16_t SwitchId);
-static uint16_t Hardware_DebounceInput(Debounce_t *Deb_Ptr, uint16_t Raw, uint16_t Counter);
 static uint16_t Hardware_VoltageRead(VoltageReadType_t VoltagePhaseType);
 static float Hardware_CurrentRead(CurrentReadType_t CurrentPhaseType);
 static void Hardware_AlarmCallback(AlarmType_t AlarmType, const char* Message);
@@ -829,15 +828,46 @@ Hardware_SwitchFeed(uint16_t SwitchId)
     {
         case DI_ID_LOCALREMOTE:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_LOCALREMOTE], IO_LocRem_Feed, 10);
+                return IO_LocRem_Feed;
             }
         case DI_ID_EMERGENCY_STOP:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_EMERGENCY_STOP], IO_Estop_Feed, 20);
+                static uint16_t s_last_sample_state = 0;
+                static uint16_t s_stable_estop_state = 0;
+                static uint8_t  s_debounce_counter = 0;
+                static uint8_t s_is_first_run = 1;
+                uint16_t current_raw_state = IO_Estop_Feed;
+
+                if (s_is_first_run)
+                {
+                    s_last_sample_state = current_raw_state;
+                    s_stable_estop_state = current_raw_state;
+                    s_is_first_run = 0;
+                }
+
+                if (current_raw_state == s_last_sample_state)
+                {
+                    if (s_debounce_counter < 20)
+                    {
+                        s_debounce_counter++;
+                    }
+
+                    if (s_debounce_counter >= 20)
+                    {
+                        s_stable_estop_state = current_raw_state;
+                    }
+                }
+                else
+                {
+                    s_debounce_counter = 0;
+                    s_last_sample_state = current_raw_state;
+                }
+
+                return s_stable_estop_state;
             }
         case DI_ID_RESET:
             {
-                uint16_t state = Flag_IORstRef; 
+                uint16_t state = Flag_IORstRef;
                 Flag_IORstRef = 0;
                 /*return IO_RstRef_Feed;*/
                 /*return s_switchStatus[0];*/
@@ -845,43 +875,43 @@ Hardware_SwitchFeed(uint16_t SwitchId)
             }
         case DI_ID_A3QF1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QF1], IO_SingQF1_Feed, 10);
+                return IO_SingQF1_Feed;
             }
         case DI_ID_A3QF2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QF2], IO_ParaQF2_Feed, 10);
+                return IO_ParaQF2_Feed;
             }
         case DI_ID_A3QS1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS1], IO_WorkLpQS1_Feed, 10);
+                return IO_WorkLpQS1_Feed;
             }
         case DI_ID_A3K17:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3K17], IO_CheckLpQS1_Feed, 10);
+                return IO_CheckLpQS1_Feed;
             }
         case DI_ID_A3QS2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS2], IO_CompCapQS2_Feed, 10);
+                return IO_CompCapQS2_Feed;
             }
         case DI_ID_A3QS3:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS3], IO_DgssQS3_Feed, 10);
+                return IO_DgssQS3_Feed;
             }
         case DI_ID_A3TB3_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3TB3_1], IO_PwrUps_Feed, 10);
+                return IO_PwrUps_Feed;
             }
         case DI_ID_A3TB3_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3TB3_2], IO_PwrGrid_Feed, 10);
+                return IO_PwrGrid_Feed;
             }
         case DI_ID_A3QF3:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QF3], IO_DgssKM1_Feed, 10);
+                return IO_DgssKM1_Feed;
             }
         case DI_ID_A3QF8:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QF8], IO_DgssKM2_Feed, 10);
+                return IO_DgssKM2_Feed;
             }
         case DI_ID_SINGLE:
             {
@@ -909,39 +939,39 @@ Hardware_SwitchFeed(uint16_t SwitchId)
             }
         case DI_ID_IMPACT_VEHICLE:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_IMPACT_VEHICLE], IO_ShockCar_Feed, 10);
+                return IO_ShockCar_Feed;
             }
         case DI_ID_COMPENSATION_VEHICLE:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_COMPENSATION_VEHICLE], IO_CompCar_Feed, 10);
+                return IO_CompCar_Feed;
             }
         case DI_ID_REM_SINGLE_START:
             {
-                uint16_t state = FlagRem_SingOn; 
+                uint16_t state = FlagRem_SingOn;
                 FlagRem_SingOn = 0;
                 return state;
             }
         case DI_ID_REM_SINGLE_END:
             {
-                uint16_t state = FlagRem_SingOff; 
+                uint16_t state = FlagRem_SingOff;
                 FlagRem_SingOff = 0;
                 return state;
             }
         case DI_ID_REM_PARALLEL_START:
             {
-                uint16_t state = FlagRem_ParaOn; 
+                uint16_t state = FlagRem_ParaOn;
                 FlagRem_ParaOn = 0;
                 return state;
             }
         case DI_ID_REM_PARALLEL_END:
             {
-                uint16_t state = FlagRem_ParaOff; 
+                uint16_t state = FlagRem_ParaOff;
                 FlagRem_ParaOff = 0;
                 return state;
             }
         case DI_ID_REM_SHORT1_START:
             {
-                uint16_t state = FlagRem_DgssOn; 
+                uint16_t state = FlagRem_DgssOn;
                 FlagRem_DgssOn = 0;
                 return state;
             }
@@ -953,153 +983,127 @@ Hardware_SwitchFeed(uint16_t SwitchId)
             }
         case DI_ID_A3QR1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QR1], IO_SingQR1_Feed, 10);
+                return IO_SingQR1_Feed;
             }
         case DI_ID_A3QR2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QR2], IO_ParaQR2_Feed, 10);
+                return IO_ParaQR2_Feed;
             }
         case DI_ID_A3QS5:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS5], IO_CompCap2QS5_Feed, 10);
+                return IO_CompCap2QS5_Feed;
             }
         case DI_ID_A3QS6:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS6], IO_Dgss2QS6_Feed, 10);
+                return IO_Dgss2QS6_Feed;
             }
         case DI_ID_A3QS4:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS4], IO_WorkLp2QS4_Feed, 10);
+                return IO_WorkLp2QS4_Feed;
             }
         case DI_ID_A3K19:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3K19], IO_CheckLp2QS4_Feed, 10);
+                return IO_CheckLp2QS4_Feed;
             }
         case DI_ID_A3QS7_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS7_1], IO_LOAD_A3QS7_1_Feed, 10);
+                return IO_LOAD_A3QS7_1_Feed;
             }
         case DI_ID_A3QS7_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS7_2], IO_LOAD_A3QS7_2_Feed, 10);
+                return IO_LOAD_A3QS7_2_Feed;
             }
         case DI_ID_A3QS8_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS8_1], IO_LOAD_A3QS8_1_Feed, 10);
+                return IO_LOAD_A3QS8_1_Feed;
             }
         case DI_ID_A3QS8_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS8_2], IO_LOAD_A3QS8_2_Feed, 10);
+                return IO_LOAD_A3QS8_2_Feed;
             }
         case DI_ID_A3QS9_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS9_1], IO_LOAD_A3QS9_1_Feed, 10);
+                return IO_LOAD_A3QS9_1_Feed;
             }
         case DI_ID_A3QS9_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS9_2], IO_LOAD_A3QS9_2_Feed, 10);
+                return IO_LOAD_A3QS9_2_Feed;
             }
         case DI_ID_A3QS10_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS10_1], IO_LOAD_A3QS10_1_Feed, 10);
+                return IO_LOAD_A3QS10_1_Feed;
             }
         case DI_ID_A3QS10_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS10_2], IO_LOAD_A3QS10_2_Feed, 10);
+                return IO_LOAD_A3QS10_2_Feed;
             }
         case DI_ID_A3QS11_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS11_1], IO_LOAD_A3QS11_1_Feed, 10);
+                return IO_LOAD_A3QS11_1_Feed;
             }
         case DI_ID_A3QS11_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS11_2], IO_LOAD_A3QS11_2_Feed, 10);
+                return IO_LOAD_A3QS11_2_Feed;
             }
         case DI_ID_A3QS12_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS12_1], IO_LOAD_A3QS12_1_Feed, 10);
+                return IO_LOAD_A3QS12_1_Feed;
             }
         case DI_ID_A3QS12_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS12_2], IO_LOAD_A3QS12_2_Feed, 10);
+                return IO_LOAD_A3QS12_2_Feed;
             }
         case DI_ID_A3QS13_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS13_1], IO_LOAD_A3QS13_1_Feed, 10);
+                return IO_LOAD_A3QS13_1_Feed;
             }
         case DI_ID_A3QS13_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS13_2], IO_LOAD_A3QS13_2_Feed, 10);
+                return IO_LOAD_A3QS13_2_Feed;
             }
         case DI_ID_A3QS14_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS14_1], IO_LOAD_A3QS14_1_Feed, 10);
+                return IO_LOAD_A3QS14_1_Feed;
             }
         case DI_ID_A3QS14_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS14_2], IO_LOAD_A3QS14_2_Feed, 10);
+                return IO_LOAD_A3QS14_2_Feed;
             }
         case DI_ID_A3QS15_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS15_1], IO_LOAD_A3QS15_1_Feed, 10);
+                return IO_LOAD_A3QS15_1_Feed;
             }
         case DI_ID_A3QS15_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS15_2], IO_LOAD_A3QS15_2_Feed, 10);
+                return IO_LOAD_A3QS15_2_Feed;
             }
         case DI_ID_A3QS16_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS16_1], IO_LOAD_A3QS16_1_Feed, 10);
+                return IO_LOAD_A3QS16_1_Feed;
             }
         case DI_ID_A3QS16_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS16_2], IO_LOAD_A3QS16_2_Feed, 10);
+                return IO_LOAD_A3QS16_2_Feed;
             }
         case DI_ID_A3QS17_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS17_1], IO_LOAD_A3QS17_1_Feed, 10);
+                return IO_LOAD_A3QS17_1_Feed;
             }
         case DI_ID_A3QS17_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS17_2], IO_LOAD_A3QS17_2_Feed, 10);
+                return IO_LOAD_A3QS17_2_Feed;
             }
         case DI_ID_A3QS18_1:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS18_1], IO_LOAD_A3QS18_1_Feed, 10);
+                return IO_LOAD_A3QS18_1_Feed;
             }
         case DI_ID_A3QS18_2:
             {
-                return Hardware_DebounceInput(&gDebounceList[DI_ID_A3QS18_2], IO_LOAD_A3QS18_2_Feed, 10);
+                return IO_LOAD_A3QS18_2_Feed;
             }
         default:break;
     }
     return 0;
-}
-
-static uint16_t
-Hardware_DebounceInput(Debounce_t *Deb_Ptr, uint16_t Raw, uint16_t Counter)
-{
-    if (!Deb_Ptr->is_first)
-    {
-        Deb_Ptr->last_sample  = Raw;
-        Deb_Ptr->stable_state = Raw;
-        Deb_Ptr->counter = 0;
-        Deb_Ptr->is_first = 1;
-    }
-
-    if (Raw == Deb_Ptr->last_sample)
-    {
-        if (Deb_Ptr->counter < Counter)
-            Deb_Ptr->counter++;
-        if (Deb_Ptr->counter >= Counter)
-            Deb_Ptr->stable_state = Raw;
-    }
-    else
-    {
-        Deb_Ptr->counter = 0;
-        Deb_Ptr->last_sample = Raw;
-    }
-    return Deb_Ptr->stable_state;
 }
 
 static uint16_t

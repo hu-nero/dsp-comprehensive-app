@@ -153,6 +153,8 @@ typedef struct
     bool emergency_stop_status;            // 急停状态
     bool panel_degauss_1_flag;             // 1号面板消磁标志
     bool panel_degauss_2_flag;             // 2号面板消磁标志
+    bool check_degauss_1_flag;             // 1号检修消磁标志
+    bool check_degauss_2_flag;             // 2号检修消磁标志
     AutoRecoverySubState_t flt_degauss_sub_state;  // 自复位消磁子状态
     SwitchStateList_t switch_last;         // 所有开关指令
     SwitchStateList_t switch_list;         // 所有开关状态
