@@ -2534,7 +2534,7 @@ Cabinet_ExecuteEmergencyProcedure(CabinetContext_t* Context)
             Context->switch_control(DO_ID_A3QR1, SWITCH_OFF);
             Context->switch_control(DO_ID_A3QF1, SWITCH_OFF);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 20, 500);
             // 防止急停后，再面板消磁 switch_feedback_wait_state状态干扰
             Context->switch_feedback_wait_state = SWITCH_FEEDBACK_IDLE;
             if (res == RESULT_SUCCESS)
@@ -2557,7 +2557,7 @@ Cabinet_ExecuteEmergencyProcedure(CabinetContext_t* Context)
             Context->switch_control(DO_ID_A3QR2, SWITCH_OFF);
             Context->switch_control(DO_ID_A3QF2, SWITCH_OFF);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 20, 500);
             // 防止急停后，再面板消磁 switch_feedback_wait_state状态干扰
             Context->switch_feedback_wait_state = SWITCH_FEEDBACK_IDLE;
             if (res == RESULT_SUCCESS)
@@ -2637,7 +2637,7 @@ Cabinet_Execute10sDegauss1Procedure(CabinetContext_t* Context)
                 // 自复位消磁
                 Context->switch_control(DO_ID_A3QR3, SWITCH_ON);
                 // 等待开关反馈
-                res = Cabinet_WaitForQF3Feedback(Context, SWITCH_ON, 3500, 500, 50);
+                res = Cabinet_WaitForQF3Feedback(Context, SWITCH_ON, 3500, 20, 500);
                 if (res == RESULT_SUCCESS)
                 {
                     Context->degauss1_10s_state.degauss_delay_ms = 10000;
@@ -2674,7 +2674,7 @@ Cabinet_Execute10sDegauss1Procedure(CabinetContext_t* Context)
                 // 断开消磁
                 Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
                 // 等待开关反馈
-                res = Cabinet_WaitForQF3Feedback(Context, SWITCH_OFF, 3500, 500, 50);
+                res = Cabinet_WaitForQF3Feedback(Context, SWITCH_OFF, 3500, 20, 500);
                 if (res == RESULT_SUCCESS)
                 {
                     Context->degauss1_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
@@ -2741,7 +2741,7 @@ Cabinet_Execute10sDegauss2Procedure(CabinetContext_t* Context)
                 // 自复位消磁
                 Context->switch_control(DO_ID_A3QR8, SWITCH_ON);
                 // 等待开关反馈
-                res = Cabinet_WaitForQF8Feedback(Context, SWITCH_ON, 3500, 500, 50);
+                res = Cabinet_WaitForQF8Feedback(Context, SWITCH_ON, 3500, 20, 500);
                 if (res == RESULT_SUCCESS)
                 {
                     Context->degauss2_10s_state.degauss_delay_ms = 10000;
@@ -2777,7 +2777,7 @@ Cabinet_Execute10sDegauss2Procedure(CabinetContext_t* Context)
                 // 断开消磁
                 Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
                 // 等待开关反馈
-                res = Cabinet_WaitForQF8Feedback(Context, SWITCH_OFF, 3500, 500, 50);
+                res = Cabinet_WaitForQF8Feedback(Context, SWITCH_OFF, 3500, 20, 500);
                 if (res == RESULT_SUCCESS)
                 {
                     Context->degauss2_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
@@ -2842,7 +2842,7 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
             Context->switch_control(DO_ID_A3QR1, SWITCH_OFF);
             Context->switch_control(DO_ID_A3QF1, SWITCH_OFF);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 20, 500);
             // 防止急停后，再面板消磁 switch_feedback_wait_state状态干扰
             Context->switch_feedback_wait_state = SWITCH_FEEDBACK_IDLE;
             if (res == RESULT_SUCCESS)
@@ -2870,7 +2870,7 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
                 CAN_Adapter_SetAvoidOverdrive(1);
             }
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 20, 500);
             // 防止急停后，再面板消磁 switch_feedback_wait_state状态干扰
             Context->switch_feedback_wait_state = SWITCH_FEEDBACK_IDLE;
             if (res == RESULT_SUCCESS)
@@ -3431,7 +3431,7 @@ Cabinet_ExecuteDegaussActionStart(CabinetContext_t* Context, uint16_t DelayMs)
     if (need_qr3 && !qr3_started)
     {
         Context->switch_control(DO_ID_A3QR3, SWITCH_ON);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_ON, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_ON, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3454,7 +3454,7 @@ Cabinet_ExecuteDegaussActionStart(CabinetContext_t* Context, uint16_t DelayMs)
     if (need_qr8 && !qr8_started)
     {
         Context->switch_control(DO_ID_A3QR8, SWITCH_ON);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_ON, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_ON, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3506,7 +3506,7 @@ Cabinet_ExecuteDegaussActionEnd(CabinetContext_t* Context)
     if (need_qr3 && !qr3_started)
     {
         Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3526,7 +3526,7 @@ Cabinet_ExecuteDegaussActionEnd(CabinetContext_t* Context)
     if (need_qr8 && !qr8_started)
     {
         Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_OFF, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_OFF, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3573,7 +3573,7 @@ Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint16_t DelayMs)
     if (need_qr3 && !qr3_started)
     {
         Context->switch_control(DO_ID_A3QR3, SWITCH_ON);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_ON, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_ON, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3595,7 +3595,7 @@ Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint16_t DelayMs)
     if (need_qr8 && !qr8_started)
     {
         Context->switch_control(DO_ID_A3QR8, SWITCH_ON);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_ON, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_ON, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3648,7 +3648,7 @@ Cabinet_ExecuteLogicDegaussEnd(CabinetContext_t* Context)
     if (need_qr3 && !qr3_started)
     {
         Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF3, SWITCH_OFF, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3669,7 +3669,7 @@ Cabinet_ExecuteLogicDegaussEnd(CabinetContext_t* Context)
     if (need_qr8 && !qr8_started)
     {
         Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
-        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_OFF, 3500, 500, 50);
+        demag_result = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF8, SWITCH_OFF, 3500, 20, 500);
         if (demag_result == RESULT_WAIT)
         {
             return demag_result;
@@ -3708,7 +3708,7 @@ Cabinet_ExecuteStandbyProcedure(CabinetContext_t* Context)
             Context->switch_control(DO_ID_A3QF1, SWITCH_OFF);
             FltFlg_Start_Silicon = 1;
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -3734,7 +3734,7 @@ Cabinet_ExecuteStandbyProcedure(CabinetContext_t* Context)
             Context->switch_control(DO_ID_A3QF2, SWITCH_OFF);
             FltFlg_Start_Silicon = 1;
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -3768,7 +3768,7 @@ Cabinet_ExecuteSingleProcedure(CabinetContext_t* Context)
         {
             Context->switch_control(DO_ID_A3QF1, SWITCH_ON);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_ON, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_ON, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -3818,7 +3818,7 @@ Cabinet_ExecuteSingleProcedure(CabinetContext_t* Context)
         {
             Context->switch_control(DO_ID_A3QF2, SWITCH_OFF);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -3853,7 +3853,7 @@ Cabinet_ExecuteParallelProcedure(CabinetContext_t* Context)
         {
             Context->switch_control(DO_ID_A3QF2, SWITCH_ON);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_ON, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_ON, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -3904,7 +3904,7 @@ Cabinet_ExecuteParallelProcedure(CabinetContext_t* Context)
         {
             Context->switch_control(DO_ID_A3QF1, SWITCH_OFF);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -3938,7 +3938,7 @@ Cabinet_ExecuteBackupProcedure(CabinetContext_t* Context)
         {
             Context->switch_control(DO_ID_A3QF2, SWITCH_ON);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_ON, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_ON, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -3983,7 +3983,7 @@ Cabinet_ExecuteBackupProcedure(CabinetContext_t* Context)
         {
             Context->switch_control(DO_ID_A3QF1, SWITCH_ON);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_ON, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_ON, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 ;
@@ -4371,7 +4371,7 @@ Cabinet_ConnectSingleCircuit(CabinetContext_t* Context)
     {
         Context->switch_control(DO_ID_A3QF1, SWITCH_ON);
         // 等待开关反馈
-        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_ON, 3500, 500, 50);
+        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_ON, 3500, 20, 500);
         if (res == RESULT_SUCCESS)
         {
             ;
@@ -4419,7 +4419,7 @@ Cabinet_ConnectParallelCircuit(CabinetContext_t* Context)
     {
         Context->switch_control(DO_ID_A3QF2, SWITCH_ON);
         // 等待开关反馈
-        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_ON, 3500, 500, 50);
+        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_ON, 3500, 20, 500);
         if (res == RESULT_SUCCESS)
         {
             ;
@@ -4469,7 +4469,7 @@ Cabinet_DisconnectSingleCircuit(CabinetContext_t* Context)
         Context->switch_control(DO_ID_A3QF1, SWITCH_OFF);
         FltFlg_Start_Silicon = 1;
         // 等待开关反馈
-        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 500, 50);
+        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 20, 500);
         if (res == RESULT_SUCCESS)
         {
             ;
@@ -4498,7 +4498,7 @@ Cabinet_DisconnectParallelCircuit(CabinetContext_t* Context)
         Context->switch_control(DO_ID_A3QF2, SWITCH_OFF);
         FltFlg_Start_Silicon = 1;
         // 等待开关反馈
-        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 500, 50);
+        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 20, 500);
         if (res == RESULT_SUCCESS)
         {
             ;
@@ -5025,7 +5025,7 @@ Cabinet_ProcessAutoParallel(CabinetContext_t* Context)
             Context->switch_control(DO_ID_A3QR1, SWITCH_OFF);
             Context->switch_control(DO_ID_A3QF1, SWITCH_OFF);
             // 等待开关反馈
-            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 500, 50);
+            res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF1, SWITCH_OFF, 3500, 20, 500);
             if (res == RESULT_SUCCESS)
             {
                 // 设置旋钮状态
@@ -5110,7 +5110,7 @@ Cabinet_OneclickDisconnect(CabinetContext_t* Context)
         Context->switch_control(DO_ID_A3QR2, SWITCH_OFF);
         Context->switch_control(DO_ID_A3QF2, SWITCH_OFF);
         // 等待开关反馈
-        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 500, 50);
+        res = Cabinet_WaitForSwitchFeedback(Context, DI_ID_A3QF2, SWITCH_OFF, 3500, 20, 500);
         if (res == RESULT_SUCCESS)
         {
             // 设置旋钮状态
