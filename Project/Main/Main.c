@@ -1409,7 +1409,7 @@ void GetVoltCurr(void)
     UcaOut2_rms += ABS(UcaOut2_HalfMemory[SysCnt_10msRmsCalc]);
 
     long long p_inst = 0, q_inst = 0, p_inst2 = 0, q_inst2 = 0;
-    if( MainSta2Word.DataBit.WorkLpQS1 || MainSta2Word.DataBit.CheckLpQS1)
+    /*if( MainSta2Word.DataBit.WorkLpQS1 || MainSta2Word.DataBit.CheckLpQS1)*/
     {
         p_inst = ((long long)UaOut * IaPar + (long long)UbOut * IbPar + (long long)UcOut * IcPar);
         q_inst = ((long long)UbcOut * IaPar + (long long)UcaOut * IbPar + (long long)UabOut * IcPar);
@@ -1423,7 +1423,7 @@ void GetVoltCurr(void)
     Q_inst_buf[pwr_buf_idx] = q_inst;
     Q_sum += q_inst;
 
-    if( SwitchWord5.DataBit.EX2_DI_A3QS4 || SwitchWord5.DataBit.EX2_DI_A3K19)
+    /*if( SwitchWord5.DataBit.EX2_DI_A3QS4 || SwitchWord5.DataBit.EX2_DI_A3K19)*/
     {
         p_inst2 = ((long long)UaOut2 * IaOvh + (long long)UbOut2 * IbOvh + (long long)UcOut2 * IcOvh);
         q_inst2 = ((long long)UbcOut2 * IaOvh + (long long)UcaOut2 * IbOvh+ (long long)UabOut2 * IcOvh);
@@ -1509,6 +1509,10 @@ void GetVoltCurr(void)
             Q_Sys = 0;
             S_Sys = 0;
             PF_Sys = 0;
+            P_Work = 0;
+            Q_Work = 0;
+            P_sum = 0;
+            Q_sum = 0;
         }
     }
     else if( (!MainSta2Word.DataBit.WorkLpQS1) && (MainSta2Word.DataBit.CheckLpQS1) )
@@ -1536,6 +1540,10 @@ void GetVoltCurr(void)
             Q_Sys = 0;
             S_Sys = 0;
             PF_Sys = 0;
+            P_Work = 0;
+            Q_Work = 0;
+            P_sum = 0;
+            Q_sum = 0;
         }
     }
 
@@ -1564,6 +1572,10 @@ void GetVoltCurr(void)
             Q_Sys2 = 0;
             S_Sys2 = 0;
             PF_Sys2 = 0;
+            P_Work2 = 0;
+            Q_Work2 = 0;
+            P_sum2 = 0;
+            Q_sum2 = 0;
         }
     }
     else if( (!SwitchWord5.DataBit.EX2_DI_A3QS4) && (SwitchWord5.DataBit.EX2_DI_A3K19) )
@@ -1591,6 +1603,10 @@ void GetVoltCurr(void)
             Q_Sys2 = 0;
             S_Sys2 = 0;
             PF_Sys2 = 0;
+            P_Work2 = 0;
+            Q_Work2 = 0;
+            P_sum2 = 0;
+            Q_sum2 = 0;
         }
     }
 }
