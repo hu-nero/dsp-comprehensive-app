@@ -1509,10 +1509,6 @@ void GetVoltCurr(void)
             Q_Sys = 0;
             S_Sys = 0;
             PF_Sys = 0;
-            P_Work = 0;
-            Q_Work = 0;
-            P_sum = 0;
-            Q_sum = 0;
         }
     }
     else if( (!MainSta2Word.DataBit.WorkLpQS1) && (MainSta2Word.DataBit.CheckLpQS1) )
@@ -1540,10 +1536,6 @@ void GetVoltCurr(void)
             Q_Sys = 0;
             S_Sys = 0;
             PF_Sys = 0;
-            P_Work = 0;
-            Q_Work = 0;
-            P_sum = 0;
-            Q_sum = 0;
         }
     }
 
@@ -1572,10 +1564,6 @@ void GetVoltCurr(void)
             Q_Sys2 = 0;
             S_Sys2 = 0;
             PF_Sys2 = 0;
-            P_Work2 = 0;
-            Q_Work2 = 0;
-            P_sum2 = 0;
-            Q_sum2 = 0;
         }
     }
     else if( (!SwitchWord5.DataBit.EX2_DI_A3QS4) && (SwitchWord5.DataBit.EX2_DI_A3K19) )
@@ -1603,10 +1591,6 @@ void GetVoltCurr(void)
             Q_Sys2 = 0;
             S_Sys2 = 0;
             PF_Sys2 = 0;
-            P_Work2 = 0;
-            Q_Work2 = 0;
-            P_sum2 = 0;
-            Q_sum2 = 0;
         }
     }
 }
