@@ -25,7 +25,7 @@ static uint16_t g_cabinet_fault_code;
 static uint32_t g_cabinet_fault_code_count;
 
 static inline void Cabinet_SetCabinetReset(CabinetContext_t* Context);
-static inline ExecuteResult_t Cabinet_ExecuteDegaussActionStart(CabinetContext_t* Context, uint16_t DelayMs);
+static inline ExecuteResult_t Cabinet_ExecuteDegaussActionStart(CabinetContext_t* Context, uint32_t DelayMs);
 static inline ExecuteResult_t Cabinet_ExecuteDegaussActionEnd(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ResetFromEmergency(CabinetContext_t* Context);
 // 回路执行流程
@@ -49,7 +49,7 @@ static ExecuteResult_t Cabinet_ExecuteEmergencyProcedure(CabinetContext_t* Conte
 static ExecuteResult_t Cabinet_Execute10sDegauss1Procedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_Execute10sDegauss2Procedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context);
-static ExecuteResult_t Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint16_t DelayMs);
+static ExecuteResult_t Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint32_t DelayMs);
 static ExecuteResult_t Cabinet_ExecuteLogicDegaussEnd(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteStandbyProcedure(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_ExecuteSingleProcedure(CabinetContext_t* Context);
@@ -983,7 +983,7 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
                             Context->demagnetize_state = DEMAGNETIZE_FAILED;
                             return;
                         }
-                        (void)Cabinet_ExecuteLogicDegaussStart(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
+                        (void)Cabinet_ExecuteLogicDegaussStart(Context,(uint32_t)HMI_Dgss_Time * 1000L);
                     }
                     else if (result == RESULT_WAIT)
                     {
@@ -1083,7 +1083,7 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
                     if (result == RESULT_SUCCESS)
                     {
                         // 消磁
-                        (void)Cabinet_ExecuteLogicDegaussStart(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
+                        (void)Cabinet_ExecuteLogicDegaussStart(Context, (uint32_t)HMI_Dgss_Time * 1000L);
                     }
                     else if (result == RESULT_WAIT)
                     {
@@ -2663,7 +2663,7 @@ Cabinet_Execute10sDegauss1Procedure(CabinetContext_t* Context)
                 res = Cabinet_WaitForQF3Feedback(Context, SWITCH_ON, 3500, 20, 500);
                 if (res == RESULT_SUCCESS)
                 {
-                    Context->degauss1_10s_state.degauss_delay_ms = 10000;
+                    Context->degauss1_10s_state.degauss_delay_ms = ((uint32_t)HMI_Dgss_Time * 1000L);
                     Context->degauss1_10s_state.degauss_start_time = hal_timer_get_timestamp();
                     Context->degauss1_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_WAIT;
                     res = RESULT_WAIT;
@@ -2767,7 +2767,7 @@ Cabinet_Execute10sDegauss2Procedure(CabinetContext_t* Context)
                 res = Cabinet_WaitForQF8Feedback(Context, SWITCH_ON, 3500, 20, 500);
                 if (res == RESULT_SUCCESS)
                 {
-                    Context->degauss2_10s_state.degauss_delay_ms = 10000;
+                    Context->degauss2_10s_state.degauss_delay_ms = ((uint32_t)HMI_Dgss_Time * 1000L);
                     Context->degauss2_10s_state.degauss_start_time = hal_timer_get_timestamp();
                     Context->degauss2_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_WAIT;
                     res = RESULT_WAIT;
@@ -2945,7 +2945,7 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
                 }
 
 				// 自复位消磁
-				ExecuteResult_t degauss_res = Cabinet_ExecuteDegaussActionStart(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
+				ExecuteResult_t degauss_res = Cabinet_ExecuteDegaussActionStart(Context, (uint32_t)HMI_Dgss_Time * 1000L);
 				if (degauss_res == RESULT_SUCCESS)
 				{
 					Context->flt_degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_WAIT;
@@ -3428,7 +3428,7 @@ Cabinet_CheckLpDegauss2Procedure(CabinetContext_t* Context)
 }
 
 static inline ExecuteResult_t
-Cabinet_ExecuteDegaussActionStart(CabinetContext_t* Context, uint16_t DelayMs)
+Cabinet_ExecuteDegaussActionStart(CabinetContext_t* Context, uint32_t DelayMs)
 {
     static bool qr3_started = false;
     static bool qr8_started = false;
@@ -3571,7 +3571,7 @@ Cabinet_ExecuteDegaussActionEnd(CabinetContext_t* Context)
 }
 
 static ExecuteResult_t
-Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint16_t DelayMs)
+Cabinet_ExecuteLogicDegaussStart(CabinetContext_t* Context, uint32_t DelayMs)
 {
     static bool qr3_started = false;
     static bool qr8_started = false;
@@ -4699,7 +4699,7 @@ Cabinet_ProcessFaultReset(CabinetContext_t* Context)
                             }
 
                             // 自复位消磁
-                            ExecuteResult_t degauss_res = Cabinet_ExecuteDegaussActionStart(Context, SECTION_DISCONNECT_CIRCUIT_DEGAUSS_TIME);
+                            ExecuteResult_t degauss_res = Cabinet_ExecuteDegaussActionStart(Context, (uint32_t)HMI_Dgss_Time * 1000L);
                             if (degauss_res == RESULT_SUCCESS)
                             {
                                 Context->recovery_degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_WAIT;
