@@ -1411,8 +1411,8 @@ void GetVoltCurr(void)
     long long p_inst = 0, q_inst = 0, p_inst2 = 0, q_inst2 = 0;
     /*if( MainSta2Word.DataBit.WorkLpQS1 || MainSta2Word.DataBit.CheckLpQS1)*/
     {
-        p_inst = ((long long)UaOut * IaPar + (long long)UbOut * IbPar + (long long)UcOut * IcPar);
-        q_inst = ((long long)UbcOut * IaPar + (long long)UcaOut * IbPar + (long long)UabOut * IcPar);
+        p_inst = (long long)UaOut * (long long)IaPar + (long long)UbOut * (long long)IbPar + (long long)UcOut * (long long)IcPar;
+        q_inst = (long long)UbcOut * (long long)IaPar + (long long)UcaOut * (long long)IbPar + (long long)UabOut * (long long)IcPar;
     }
 
     P_sum -= P_inst_buf[pwr_buf_idx];
@@ -1425,8 +1425,8 @@ void GetVoltCurr(void)
 
     /*if( SwitchWord5.DataBit.EX2_DI_A3QS4 || SwitchWord5.DataBit.EX2_DI_A3K19)*/
     {
-        p_inst2 = ((long long)UaOut2 * IaOvh + (long long)UbOut2 * IbOvh + (long long)UcOut2 * IcOvh);
-        q_inst2 = ((long long)UbcOut2 * IaOvh + (long long)UcaOut2 * IbOvh+ (long long)UabOut2 * IcOvh);
+        p_inst2 = (long long)UaOut2 * (long long)IaOvh + (long long)UbOut2 * (long long)IbOvh + (long long)UcOut2 * (long long)IcOvh;
+        q_inst2 = (long long)UbcOut2 * (long long)IaOvh + (long long)UcaOut2 * (long long)IbOvh+ (long long)UabOut2 * (long long)IcOvh;
     }
 
     P_sum2 -= P_inst2_buf[pwr_buf_idx];
