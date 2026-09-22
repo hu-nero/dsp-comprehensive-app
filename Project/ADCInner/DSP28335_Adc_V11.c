@@ -5,10 +5,6 @@
 #include "Xintf\Custom_Xintf_ADC&IO.H"
 
 /**************************************************************************/
-// 系数 = 3.0/4095 * 280.20533333333 = 0.20527863248
-// 偏置 = 1.5 * 280.20533333333 = 420.308
-#define AD_TO_Vol(ad)  ((ad) * 20.527863248f - 42030.8f)
-/**************************************************************************/
 float Cal_ADReg2Vol(int ADReg);
 void Cal_AD_Load2Vol(int UaADValue, int UbADValue, int UcADValue);
 float Cal_NTC_Volt2R(float Vsamp);
@@ -144,9 +140,11 @@ float Cal_ADReg2Vol(int ADReg)
 
 void Cal_AD_Load2Vol(int UaADValue, int UbADValue, int UcADValue)
 {
-    UaOut2 = AD_TO_Vol(UaADValue);
-    UbOut2 = AD_TO_Vol(UbADValue);
-    UcOut2 = AD_TO_Vol(UcADValue);
+    // 系数 = 3.0/4095 * 280.20533333333 = 0.20527863248
+    // 偏置 = 1.5 * 280.20533333333 = 420.308
+    UaOut2 = (long)((float)UaADValue * 20.527863248f - 420.308f);
+    UbOut2 = (long)((float)UbADValue * 20.527863248f - 420.308f);
+    UcOut2 = (long)((float)UcADValue * 20.527863248f - 420.308f);
 	UabOut2 = UaOut2 - UbOut2;
 	UbcOut2 = UbOut2 - UcOut2;
 	UcaOut2 = UcOut2 - UaOut2;
