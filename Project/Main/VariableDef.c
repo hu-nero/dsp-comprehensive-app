@@ -64,14 +64,14 @@ long UabOut2_HalfMemory[12], UbcOut2_HalfMemory[12]={0}, UcaOut2_HalfMemory[12];
 
 long long P_inst_buf[12] = {0};
 long long Q_inst_buf[12] = {0};
-long long P_sum = 0.0;
-long long Q_sum = 0.0;
+long long P_sum = 0;
+long long Q_sum = 0;
 int   pwr_buf_idx = 0;
 
 long long P_inst2_buf[12] = {0};
 long long Q_inst2_buf[12] = {0};
-long long P_sum2 = 0.0;
-long long Q_sum2 = 0.0;
+long long P_sum2 = 0;
+long long Q_sum2 = 0;
 unsigned int clear_sample_count;
 unsigned int clear_sample_flag;
 unsigned int flag_EPWM1_INT_Underflow=0;
@@ -848,17 +848,19 @@ void variable_init(void)
     P_Work = 0.0;
     Q_Work = 0.0;
     S_Work = 0.0;
-    P_sum  = 0.0;
-    Q_sum  = 0.0;
+    P_sum  = 0;
+    Q_sum  = 0;
+    memset(P_inst_buf, 0, sizeof(P_inst_buf));
+    memset(Q_inst_buf, 0, sizeof(Q_inst_buf));
     P_Work2 = 0.0;
     Q_Work2 = 0.0;
     S_Work2 = 0.0;
-    P_sum2  = 0.0;
-    Q_sum2  = 0.0;
+    P_sum2  = 0;
+    Q_sum2  = 0;
+    memset(P_inst2_buf, 0, sizeof(P_inst2_buf));
+    memset(Q_inst2_buf, 0, sizeof(Q_inst2_buf));
     clear_sample_count = 0;
     clear_sample_flag = 0;
-    memset(P_inst_buf, 0, sizeof(P_inst_buf));
-    memset(Q_inst_buf, 0, sizeof(Q_inst_buf));
     pwr_buf_idx = 0;
 
 }

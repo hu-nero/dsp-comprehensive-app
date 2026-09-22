@@ -73,7 +73,7 @@ const struct InputRegType sInputReg_Group[]=
 /*********************************************************************************/
 const struct HoldRegType sHoldReg_Group[]=
 {
-/* Total- 32 */     42, (void*)&RTUGroup[3],
+/* Total- 32 */     44, (void*)&RTUGroup[3],
 /* Line -  1 */ 0x0000, (void*)&HoldRegBuf[0],
 /* Line -  2 */ 0x0001, (void*)&HoldRegBuf[1],
 /* Line -  3 */ 0x0002, (void*)&HoldRegBuf[2],
@@ -116,6 +116,8 @@ const struct HoldRegType sHoldReg_Group[]=
 /* Line - 32 */ 0x0027, (void*)&HoldRegBuf[39],
 /* Line - 28 */ 0x0028, (void*)&HoldRegBuf[40],
 /* Line - 29 */ 0x0029, (void*)&HoldRegBuf[41],
+/* Line - 29 */ 0x002A, (void*)&HoldRegBuf[42],
+/* Line - 29 */ 0x002B, (void*)&HoldRegBuf[43],
 };
 /*********************************************************************************/
 

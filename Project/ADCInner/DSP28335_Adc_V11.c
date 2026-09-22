@@ -142,9 +142,9 @@ void Cal_AD_Load2Vol(int UaADValue, int UbADValue, int UcADValue)
 {
     // 系数 = 3.0/4095 * 280.20533333333 = 0.20527863248
     // 偏置 = 1.5 * 280.20533333333 = 420.308
-    UaOut2 = (long)((float)UaADValue * 20.527863248f - 420.308f);
-    UbOut2 = (long)((float)UbADValue * 20.527863248f - 420.308f);
-    UcOut2 = (long)((float)UcADValue * 20.527863248f - 420.308f);
+    UaOut2 = (long)((float)UaADValue * 20.527863248f - 42030.8f);
+    UbOut2 = (long)((float)UbADValue * 20.527863248f - 42030.8f);
+    UcOut2 = (long)((float)UcADValue * 20.527863248f - 42030.8f);
 	UabOut2 = UaOut2 - UbOut2;
 	UbcOut2 = UbOut2 - UcOut2;
 	UcaOut2 = UcOut2 - UaOut2;
