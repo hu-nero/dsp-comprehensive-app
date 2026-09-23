@@ -359,6 +359,8 @@ extern float Uab_Rms, Ubc_Rms, Uca_Rms;
 extern float Uab_Rmsf, Ubc_Rmsf, Uca_Rmsf;
 extern float vphase_min;
 extern float vLine_max, vLine_min, vLine_avg;
+extern float vLine_max1, vLine_min1, vLine_avg1;
+extern float vLine_max2, vLine_min2, vLine_avg2;
 extern float UalbeP_Rms, UalbeN_Rms;
 extern float UalbeP_Rmsf, UalbeN_Rmsf;
 // Grid Current RMS
@@ -367,8 +369,9 @@ extern float IGb_HalfMemory[20];
 extern float IGc_HalfMemory[20];
 extern float Ia_Rms, Ib_Rms, Ic_Rms;
 extern float Ia_Rmsf, Ib_Rmsf, Ic_Rmsf;
-extern float Iphase_min, Iphase_max;
-extern float Iphase_avg;
+extern float Iphase_min, Iphase_max, Iphase_avg;
+extern float Iphase_min1, Iphase_max1, Iphase_avg1;
+extern float Iphase_min2, Iphase_max2, Iphase_avg2;
 // Filter Current RMS
 extern float IGaf_HalfMemory[20];
 extern float IGbf_HalfMemory[20];

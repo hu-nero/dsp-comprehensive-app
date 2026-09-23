@@ -291,6 +291,8 @@ float Uab_Rms=0, Ubc_Rms=0, Uca_Rms=0;
 float Uab_Rmsf=0, Ubc_Rmsf=0, Uca_Rmsf=0;
 float vphase_min=0;
 float vLine_max=0, vLine_min=0, vLine_avg=0;
+float vLine_max1=0, vLine_min1=0, vLine_avg1=0;
+float vLine_max2=0, vLine_min2=0, vLine_avg2=0;
 float UalbeP_Rms=0, UalbeN_Rms=0;
 float UalbeP_Rmsf=0, UalbeN_Rmsf=0;
 // Grid Current RMS
@@ -299,8 +301,9 @@ float IGb_HalfMemory[20]={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
 float IGc_HalfMemory[20]={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
 float Ia_Rms=0, Ib_Rms=0, Ic_Rms=0;
 float Ia_Rmsf=0, Ib_Rmsf=0, Ic_Rmsf=0;
-float Iphase_min=0, Iphase_max=0;
-float Iphase_avg=0;
+float Iphase_min=0, Iphase_max=0, Iphase_avg=0;
+float Iphase_min1=0, Iphase_max1=0, Iphase_avg1=0;
+float Iphase_min2=0, Iphase_max2=0, Iphase_avg2=0;
 // Filter Current RMS
 float IGaf_HalfMemory[20]={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
 float IGbf_HalfMemory[20]={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
@@ -916,6 +919,13 @@ void variable_algorithm_init(void)
 	FltCnt_OverTemp_Inverter = 0;
 	FltCnt_OverTemp_Transformer = 0;
 	FltThr_OverWaterCount = 0;
+	////////////////////////////////////////////
+    vLine_max=0; vLine_min=0; vLine_avg=0;
+    vLine_max1=0; vLine_min1=0; vLine_avg1=0;
+    vLine_max2=0; vLine_min2=0; vLine_avg2=0;
+    Iphase_min=0; Iphase_max=0; Iphase_avg=0;
+    Iphase_min1=0; Iphase_max1=0; Iphase_avg1=0;
+    Iphase_min2=0; Iphase_max2=0; Iphase_avg2=0;
 	////////////////////////////////////////////
 	NPR_FaultCode = 0;
 	FaultWord1.DataInt = 0;

@@ -1513,7 +1513,7 @@ void GetVoltCurr(void)
     }
     else if( (!MainSta2Word.DataBit.WorkLpQS1) && (MainSta2Word.DataBit.CheckLpQS1) )
     {
-        if (vLine_max > 20)
+        if (vLine_max1 > 20)
         {
             P_Sys = (P_Work)*0.001073;
             Q_Sys = (Q_Work)*0.001062;
@@ -1568,7 +1568,7 @@ void GetVoltCurr(void)
     }
     else if( (!SwitchWord5.DataBit.EX2_DI_A3QS4) && (SwitchWord5.DataBit.EX2_DI_A3K19) )
     {
-        if (vLine_max > 20)
+        if (vLine_max2 > 20)
         {
             P_Sys2 = (P_Work2)*0.001073;
             Q_Sys2 = (Q_Work2)*0.001062;
@@ -1646,14 +1646,14 @@ void CalImbalance(void)
 
     // 电压不平衡计算
     // 1号回路
-    float vLine_avg1 = (UabOut_rmsf + UbcOut_rmsf + UcaOut_rmsf) / 3.0f;
-    float vLine_min1 = MIN(MIN(UabOut_rmsf, UbcOut_rmsf), UcaOut_rmsf);
-    float vLine_max1 = MAX(MAX(UabOut_rmsf, UbcOut_rmsf), UcaOut_rmsf);
+    vLine_avg1 = (UabOut_rmsf + UbcOut_rmsf + UcaOut_rmsf) * 0.33f;
+    vLine_min1 = MIN(MIN(UabOut_rmsf, UbcOut_rmsf), UcaOut_rmsf);
+    vLine_max1 = MAX(MAX(UabOut_rmsf, UbcOut_rmsf), UcaOut_rmsf);
 
     // 2号回路
-    float vLine_avg2 = (UabOut2_rmsf + UbcOut2_rmsf + UcaOut2_rmsf) / 3.0f;
-    float vLine_min2 = MIN(MIN(UabOut2_rmsf, UbcOut2_rmsf), UcaOut2_rmsf);
-    float vLine_max2 = MAX(MAX(UabOut2_rmsf, UbcOut2_rmsf), UcaOut2_rmsf);
+    vLine_avg2 = (UabOut2_rmsf + UbcOut2_rmsf + UcaOut2_rmsf) * 0.33f;
+    vLine_min2 = MIN(MIN(UabOut2_rmsf, UbcOut2_rmsf), UcaOut2_rmsf);
+    vLine_max2 = MAX(MAX(UabOut2_rmsf, UbcOut2_rmsf), UcaOut2_rmsf);
 
     // 计算线电压最大、最小、平均值
     if (work1 && work2)
@@ -1695,14 +1695,14 @@ void CalImbalance(void)
     ///////////////////////////////////////////////
     // 电流不平衡计算
     // 1号回路
-    float Iphase_avg1 = (IaPar_rmsf + IbPar_rmsf + IcPar_rmsf) / 3.0f;
-    float Iphase_min1 = MIN(MIN(IaPar_rmsf, IbPar_rmsf), IcPar_rmsf);
-    float Iphase_max1 = MAX(MAX(IaPar_rmsf, IbPar_rmsf), IcPar_rmsf);
+    Iphase_avg1 = (IaPar_rmsf + IbPar_rmsf + IcPar_rmsf) * 0.33f;
+    Iphase_min1 = MIN(MIN(IaPar_rmsf, IbPar_rmsf), IcPar_rmsf);
+    Iphase_max1 = MAX(MAX(IaPar_rmsf, IbPar_rmsf), IcPar_rmsf);
 
     // 2号回路
-    float Iphase_avg2 = (IaOut_rmsf + IbOut_rmsf + IcOut_rmsf) / 3.0f;
-    float Iphase_min2 = MIN(MIN(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
-    float Iphase_max2 = MAX(MAX(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
+    Iphase_avg2 = (IaOut_rmsf + IbOut_rmsf + IcOut_rmsf) * 0.33f;
+    Iphase_min2 = MIN(MIN(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
+    Iphase_max2 = MAX(MAX(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
 
     if (work1 && work2)
     {
