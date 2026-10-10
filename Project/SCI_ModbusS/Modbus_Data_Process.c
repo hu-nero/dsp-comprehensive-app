@@ -46,19 +46,19 @@ void Modbus_Send_To_HMI(void)
 	InputRegBuf[34] = SysTime_Minute;
 	InputRegBuf[35] = SysTime_Second;
 	InputRegBuf[36] = SysTimeser_cmd;
-	memcpy(&InputRegBuf[37], &FltSelfRecvWord.DataInt, 2);
-	memcpy(&InputRegBuf[38], &MainStusWord.DataInt, 2);
-	memcpy(&InputRegBuf[39], &MainSta2Word.DataInt, 2);
-	memcpy(&InputRegBuf[40], &AlarmWord1.DataInt, 2);
-	memcpy(&InputRegBuf[41], &AlarmWord2.DataInt, 2);
-	memcpy(&InputRegBuf[42], &FaultWord1.DataInt, 2);
-	memcpy(&InputRegBuf[43], &FaultWord2.DataInt, 2);
-	memcpy(&InputRegBuf[44], &SwitchWord1.DataInt, 2);
-	memcpy(&InputRegBuf[45], &SwitchWord2.DataInt, 2);
-	memcpy(&InputRegBuf[46], &SwitchWord3.DataInt, 2);
-	memcpy(&InputRegBuf[47], &SwitchWord4.DataInt, 2);
-	memcpy(&InputRegBuf[48], &SwitchWord5.DataInt, 2);
-	memcpy(&InputRegBuf[49], &SwitchWord6.DataInt, 2);
+	InputRegBuf[37] = FltSelfRecvWord.DataInt;
+	InputRegBuf[38] = MainStusWord.DataInt;
+	InputRegBuf[39] = MainSta2Word.DataInt;
+	InputRegBuf[40] = AlarmWord1.DataInt;
+	InputRegBuf[41] = AlarmWord2.DataInt;
+	InputRegBuf[42] = FaultWord1.DataInt;
+	InputRegBuf[43] = FaultWord2.DataInt;
+	InputRegBuf[44] = SwitchWord1.DataInt;
+	InputRegBuf[45] = SwitchWord2.DataInt;
+	InputRegBuf[46] = SwitchWord3.DataInt;
+	InputRegBuf[47] = SwitchWord4.DataInt;
+	InputRegBuf[48] = SwitchWord5.DataInt;
+	InputRegBuf[49] = SwitchWord6.DataInt;
 
 	if(ParaDownloadCtrlWord == 0)
 	{
