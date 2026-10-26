@@ -74,6 +74,7 @@ static void Cabinet_ProcessDemagnetizeWait(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_WaitForSwitchFeedback(CabinetContext_t* Context, uint16_t SwitchId, SwitchState_t TargetState, uint32_t TimeoutMs, uint32_t StableTime, uint32_t DelayMs);
 static ExecuteResult_t Cabinet_WaitForQF3Feedback(CabinetContext_t* Context, SwitchState_t TargetState,uint32_t TimeoutMs, uint32_t StableTime, uint32_t DelayMs);
 static ExecuteResult_t Cabinet_WaitForQF8Feedback(CabinetContext_t* Context, SwitchState_t TargetState,uint32_t TimeoutMs, uint32_t StableTime, uint32_t DelayMs);
+static uint16_t Cabinet_CheckFeedbackTimeout(CabinetContext_t* Context, uint32_t TimeoutMs);
 
 // 开关、回路检测
 static inline void Cabinet_ReadAllSwitchStatus(CabinetContext_t* Context);
@@ -229,15 +230,20 @@ Cabinet_Process(CabinetContext_t* Context)
     Cabinet_UpdateCommSectionToHMIStatus(Context);
     (void)Cabinet_SetExternalAddr(Can_External_Addr);// 设置对外CAN地址
     UART485_Adapter_MainLoop();
+    // 面板消磁流程
+    Cabinet_PanelDegauss1Procedure(Context);
+    Cabinet_PanelDegauss2Procedure(Context);
+    Cabinet_CheckLpDegauss1Procedure(Context);
+    Cabinet_CheckLpDegauss2Procedure(Context);
+    // 刀闸状态检查处理
+    Cabinet_ExecuteKnifeSwitchProcedure(Context);
+    // 读取面板、柜体开关状态
+    Cabinet_ReadAllSwitchStatus(Context);
+    // 检查开关反馈状态
+    (void)Cabinet_CheckFeedbackTimeout(Context, 60000);
     // 急停下只允许面板消磁
     if (Context->emergency_stop_status == true)
     {
-        Cabinet_PanelDegauss1Procedure(Context);
-        Cabinet_PanelDegauss2Procedure(Context);
-        // 刀闸状态检查处理
-        Cabinet_ExecuteKnifeSwitchProcedure(Context);
-        // 读取面板、柜体开关状态
-        Cabinet_ReadAllSwitchStatus(Context);
         return;
     }
 
@@ -304,17 +310,9 @@ Cabinet_Process(CabinetContext_t* Context)
             default:break;
         }
     }
-    // 面板消磁流程
-    Cabinet_PanelDegauss1Procedure(Context);
-    Cabinet_PanelDegauss2Procedure(Context);
-    Cabinet_CheckLpDegauss1Procedure(Context);
-    Cabinet_CheckLpDegauss2Procedure(Context);
-    // 刀闸状态检查处理
-    Cabinet_ExecuteKnifeSwitchProcedure(Context);
-
     // 清除报警清报警字
     if ((AlarmWord2.DataBit.Bit0 == 1) ||
-        ((AlarmWord2.DataInt>>6)&0x1F) ||
+        ((AlarmWord2.DataInt>>6)&0x3F) ||
         ((AlarmWord1.DataInt>>13)&0x3) ||
         (AlarmWord1.DataBit.Bit15 == 1)
        )
@@ -325,7 +323,7 @@ Cabinet_Process(CabinetContext_t* Context)
         {
             AdapterStatus_t adapter_state = CAN_Adapter_GetAdapterStatus();
             AlarmWord2.DataBit.Bit0 = 0;
-            AlarmWord2.DataInt &= ~(0x1F << 6);
+            AlarmWord2.DataInt &= ~(0x3F << 6);
             AlarmWord1.DataInt &= ~(0x3 << 13);
             if (adapter_state.sync_online_status == true)
             {
@@ -334,8 +332,6 @@ Cabinet_Process(CabinetContext_t* Context)
             g_cabinet_period = 6000;
         }
     }
-    // 读取面板、柜体开关状态
-    Cabinet_ReadAllSwitchStatus(Context);
 }
 
 static inline void
@@ -1904,8 +1900,6 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
 static ExecuteResult_t
 Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
 {
-    static uint16_t u16TmpSingleCount = 0;
-    static uint16_t u16TmpParallelCount = 0;
     ExecuteResult_t res = RESULT_SUCCESS;
     uint16_t tmp_reset_switch;
     uint16_t tmp_cap_switch[8];
@@ -2106,62 +2100,6 @@ Cabinet_ExecuteKnifeSwitchProcedure(CabinetContext_t* Context)
         else
         {
             g_cabinet_grid_count ++;
-        }
-    }
-
-    // 如果没有发生状态转换
-    if (!((Context->state != Context->target_state)  &&
-                (Context->target_state != CABINET_STATE_INVALID)))
-    {
-        if (Context->state == CABINET_STATE_SINGLE)
-        {
-            if ((Context->switch_list.A3QF1_switch == SWITCH_OFF) ||
-                (Context->switch_list.A3QR1_switch == SWITCH_OFF)
-               )
-            {
-                if (u16TmpSingleCount > 3500)
-                {
-                    u16TmpSingleCount = 0;
-                    NPR_FaultCode = 31;
-                    Context->fault_recovery_ctx.fault_status = true;
-                    FaultWord1.DataBit.Bit14 = 1;
-                    Context->state = CABINET_STATE_STANDBY;
-                    Context->target_state = CABINET_STATE_INVALID;
-                }
-                else
-                {
-                    u16TmpSingleCount ++;
-                }
-            }
-            else
-            {
-                u16TmpSingleCount = 0;
-            }
-        }
-        if (Context->state == CABINET_STATE_PARALLEL)
-        {
-            if ((Context->switch_list.A3QF2_switch == SWITCH_OFF) ||
-                (Context->switch_list.A3QR2_switch == SWITCH_OFF)
-               )
-            {
-                if (u16TmpParallelCount > 3500)
-                {
-                    u16TmpParallelCount = 0;
-                    NPR_FaultCode = 32;
-                    Context->fault_recovery_ctx.fault_status = true;
-                    FaultWord1.DataBit.Bit15 = 1;
-                    Context->state = CABINET_STATE_STANDBY;
-                    Context->target_state = CABINET_STATE_INVALID;
-                }
-                else
-                {
-                    u16TmpParallelCount ++;
-                }
-            }
-            else
-            {
-                u16TmpParallelCount = 0;
-            }
         }
     }
 
@@ -2460,7 +2398,7 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
             if ((allow_recovery) && (!allow_convert_single) &&
                     (((cleared_fault >= 17) && (cleared_fault <= 22)) ||
                      (cleared_fault == 29) || (cleared_fault == 25) ||
-                     (cleared_fault == 33)))
+                     (cleared_fault == 32) || (cleared_fault == 33)))
             {
                 if ((cleared_fault >= 17) && (cleared_fault <= 22))
                 {
@@ -2504,6 +2442,26 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
                     Context->fault_timer_start = hal_timer_get_timestamp();
                     Context->fault_timer_duration = Auto_Restarttime_Flow * 1000;
                 }
+                // 并机回路有开关断开故障
+                else if (cleared_fault == 32)
+                {
+                    fault_ctx->last_fault_code = cleared_fault;
+                    fault_ctx->last_fault_timestamp = hal_timer_get_timestamp();
+                    // 恢复阶段
+                    if (Context->fault_recovery_ctx.state_before_fault == CABINET_STATE_PARALLEL)
+                    {
+                        Context->fault_recovery_state = AUTO_RECOVERY_REQUEST_PARALLEL;
+                        // 只有故障前是并机，才执行第二次恢复
+                        allow_convert_single = true;
+                    }
+                    else
+                    {
+                        Context->fault_recovery_state = AUTO_RECOVERY_IDLE;
+                        allow_convert_single = false;
+                    }
+                    Context->fault_timer_start = hal_timer_get_timestamp();
+                    Context->fault_timer_duration = Auto_Restarttime_Self * 1000;
+                }
                 // 同步柜信号丢失故障
                 else if (cleared_fault == 33)
                 {
@@ -2525,7 +2483,10 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
             }
             // 第二次恢复，转单机
             else if ((allow_convert_single) &&
-                     ((cleared_fault >= 17) && (cleared_fault <= 22)))
+                     (((cleared_fault >= 17) && (cleared_fault <= 22)) ||
+                      (cleared_fault == 32)
+                     )
+                    )
             {
                 // 清空单转并状态
                 CAN_Adapter_ClearPowerStatus();
@@ -3065,9 +3026,10 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
                             AdapterStatus_t sync_adapter_status = CAN_Adapter_GetAdapterStatus();
 
                             if (((NPR_FaultCode >= 17) && (NPR_FaultCode <= 22)) ||
-                                (NPR_FaultCode == 33) && ((((sync_status>>11)&1) == 0) ||
-                                                          (sync_adapter_status.sync_online_status == true)
-                                                         )
+                                (NPR_FaultCode == 32) ||
+                                ((NPR_FaultCode == 33) && ((((sync_status>>11)&1) == 0) ||
+                                                           (sync_adapter_status.sync_online_status == true)
+                                                          ))
                                )
                             {
                                 NPR_FaultCode = 0;
@@ -3083,6 +3045,7 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
                                 FaultWord_Clear(22);
                                 FaultWord_Clear(1); //清空NPR_FaultCode=33
                                 AlarmWord_Clear(16);//清空告警码16
+                                FaultWord_Clear(32);
                             }
                         }
                     }
@@ -4442,6 +4405,32 @@ Cabinet_WaitForQF8Feedback(CabinetContext_t* Context, SwitchState_t TargetState,
     }
 }
 
+// 主函数检查按钮反馈超时处理
+static uint16_t
+Cabinet_CheckFeedbackTimeout(CabinetContext_t* Context, uint32_t TimeoutMs)
+{
+    uint32_t now, elapsed;
+
+    if (Context->switch_feedback_wait_state != SWITCH_FEEDBACK_WAITING &&
+        Context->switch_feedback_wait_state != SWITCH_FEEDBACK_CHECKING)
+    {
+        return 0;
+    }
+
+    now = hal_timer_get_timestamp();
+    elapsed = now - Context->switch_feedback_start_time;
+    if (elapsed >= TimeoutMs)
+    {
+        Context->switch_feedback_wait_state   = SWITCH_FEEDBACK_IDLE;
+        Context->switch_feedback_start_time   = 0;
+        Context->switch_feedback_stable_count = 0;
+        Context->switch_feedback_id           = 0;
+        Context->switch_feedback_target_state = SWITCH_OFF;
+        return 1;
+    }
+    return 0;
+}
+
 // 发送并网请求（需实现CAN发送）
 static void
 Cabinet_SendParallelRequest(CabinetContext_t* Context)
@@ -5031,6 +5020,14 @@ Cabinet_ProcessFaultReset(CabinetContext_t* Context)
                 {
                     Context->fault_recovery_state = AUTO_RECOVERY_FAILED;
                     Cabinet_SetAlarm(Context, ALARM_AUTO_SELFSTART_FAL, "cabinet self start failed");
+                    Cabinet_ErrBranch(Context);
+                    // 新故障
+                    Context->fault_recovery_ctx.fault_status = true;
+                    if (Context->fault_recovery_ctx.last_fault_code == 32)
+                    {
+                        NPR_FaultCode = 32;
+                        Context->state = CABINET_STATE_PARALLEL;
+                    }
                 }
             }
             break;
@@ -5049,6 +5046,9 @@ Cabinet_ProcessFaultReset(CabinetContext_t* Context)
                 Context->recovery_degauss_start_time = 0;
                 Context->recovery_degauss_delay_ms = 0;
                 Cabinet_SetAlarm(Context, ALARM_NONE, "auto recovery failed");
+                Cabinet_ErrBranch(Context);
+                // 新故障
+                Context->fault_recovery_ctx.fault_status = true;
             }
             break;
         default:break;

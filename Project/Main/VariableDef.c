@@ -551,6 +551,7 @@ union Control_Mode_Word_Type CtrlModeWord;
 int UnloadCtrl_PC=0;
 
 u16 FltCnt_OverTime_QR1,FltCnt_OverTime_QF1,FltCnt_OverTime_QF2,FltCnt_OverTime_QR2,FltCnt_OverTime_QR3,FltCnt_OverTime_QR8;
+u16 FltCnt_OverTime_Single,FltCnt_OverTime_Parallel,FltCnt_OverTime_Single2,FltCnt_OverTime_Parallel2;
 // PowerRef
 float KVARRef_Sys=0, KWRefRef_Sys=0;
 float KVARRef_CAN=0, KWRefRef_CAN=0;
@@ -701,6 +702,10 @@ void variable_init(void)
     FltCnt_OverTime_QR2 = 0;
     FltCnt_OverTime_QR3 = 0;
     FltCnt_OverTime_QR8 = 0;
+    FltCnt_OverTime_Single = 0;
+    FltCnt_OverTime_Parallel = 0;
+    FltCnt_OverTime_Single2 = 0;
+    FltCnt_OverTime_Parallel2 = 0;
 
 	FaultWord1.DataInt=0;
 	FaultWord2.DataInt=0;
