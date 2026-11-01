@@ -47,6 +47,7 @@ interrupt void EPWM1_INT_Underflow_isr(void);
 void FunFaultReact(void);
 void FunResetAct(void);
 void FunStatusUpdate(void);
+void FunRunLedUpdate(void);
 
 void RemCommVarRemap(void);
 void DcsCommVarRemap(void);
@@ -181,6 +182,7 @@ void main(void)
             SysCnt_1sOld = SysCnt_1s;
             FunStatusUpdate();
             CalImbalance();
+            FunRunLedUpdate();
             npr_1s_protection();
             MainStusWord.DataBit.Toggle ^= 1;
         }
@@ -429,8 +431,10 @@ void FunStatusUpdate(void)
 	MainSta2Word.DataBit.Cap2 = Cap_Ctrl_Word.DataBit.Bit1;
 	MainSta2Word.DataBit.Cap3 = Cap_Ctrl_Word.DataBit.Bit2;
 	MainSta2Word.DataBit.Cap4 = Cap_Ctrl_Word.DataBit.Bit3;
+}
 
-
+void FunRunLedUpdate(void)
+{
 	if((AlarmWord1.DataInt) || (AlarmWord2.DataInt))
 	{
 		MainStusWord.DataBit.Alarm = 1;
@@ -875,7 +879,9 @@ void npr_1s_protection(void)
                 AlarmWord_Clear(7);
             }
 
-            if(Iout_Imbalance > FltThr_OverImba_Curr)
+            if ((Iout_Imbalance > FltThr_OverImba_Curr) &&
+                (IabcPar_rmsf < FltThr_OverCurr_Silicon)
+               )
             {
                 if(FltCnt_OverImba_Curr < FltCntThr_OverImba_Curr)
                 {
@@ -895,26 +901,6 @@ void npr_1s_protection(void)
                 }
             }
         }
-        
-        /*// 负功率故障*/
-        /*// 当功率小于-30kW时，持续300ms则负功率停机故障*/
-        /*if ((P_Sys < -30.0f) && (Iphase_min > 5.0f))*/
-        /*{*/
-            /*if(FltCnt_P_Sys_WorkMode > 1)*/
-            /*{*/
-                /*FltCnt_P_Sys_WorkMode = 0;*/
-                /*NPR_FaultCode = 30;*/
-                /*FaultWord_Map(30);*/
-            /*}*/
-            /*else*/
-            /*{*/
-                /*FltCnt_P_Sys_WorkMode ++;*/
-            /*}*/
-        /*}*/
-        /*else*/
-        /*{*/
-            /*FltCnt_P_Sys_WorkMode = 0;*/
-        /*}*/
     }
     else
     {
@@ -1024,9 +1010,11 @@ void npr_1s_protection(void)
     // 可控硅开通故障
 	if (MainStusWord.DataBit.Running)
     {
-        if ((IaPar_rmsf < FltThr_UnderCurr_Silicon) ||
-            (IbPar_rmsf < FltThr_UnderCurr_Silicon) ||
-            (IcPar_rmsf < FltThr_UnderCurr_Silicon))
+        if (((IaPar_rmsf < FltThr_UnderCurr_Silicon) ||
+             (IbPar_rmsf < FltThr_UnderCurr_Silicon) ||
+             (IcPar_rmsf < FltThr_UnderCurr_Silicon)) &&
+            (IabcPar_rmsf < FltThr_OverCurr_Silicon)
+           )
         {
         	if(FltCnt_UnderCurr_Silicon > 7)
 			{
@@ -1055,9 +1043,11 @@ void npr_1s_protection(void)
        )
 
     {
-        if ((IaPar_rmsf > FltThr_OverCurr_Silicon) ||
-            (IbPar_rmsf > FltThr_OverCurr_Silicon) ||
-            (IcPar_rmsf > FltThr_OverCurr_Silicon))
+        if (((IaPar_rmsf > FltThr_OverCurr_Silicon) ||
+             (IbPar_rmsf > FltThr_OverCurr_Silicon) ||
+             (IcPar_rmsf > FltThr_OverCurr_Silicon)) &&
+            (IabcPar_rmsf < FltThr_OverCurr_Silicon)
+           )
         {
             if(FltCnt_OverCurr_Silicon > 7)
             {
@@ -1080,6 +1070,19 @@ void npr_1s_protection(void)
         FltCnt_OverCurr_Silicon = 0;
     }
 
+    if (IabcPar_rmsf > FltThr_OverCurr_Silicon)
+    {
+        AlmCnt_OverIabc_Curr ++;
+        if(AlmCnt_OverIabc_Curr > 5)
+        {
+            AlarmWord_Map(29);
+        }
+    }
+    else
+    {
+        AlmCnt_OverIabc_Curr = 0;
+        AlarmWord_Clear(29);
+    }
     //////////////////////////////////////////////////////////
     if(MainStusWord.DataBit.PwrGrid)
     {
@@ -1143,8 +1146,8 @@ void npr_silicon_shutdown_protection(void)
         {
             float IaPar_rms_tmp,IbPar_rms_tmp,IcPar_rms_tmp;
             IaPar_rms_tmp = fabsf((float)IaPar_rms * 0.000966);
-            IbPar_rms_tmp = fabsf((float)IbPar_rms * 0.000966);
-            IcPar_rms_tmp = fabsf((float)IcPar_rms * 0.000947);
+            IbPar_rms_tmp = fabsf((float)IbPar_rms * 0.000955);
+            IcPar_rms_tmp = fabsf((float)IcPar_rms * 0.000966);
             if ((IaPar_rms_tmp > FltThr_OverCurr_Silicon) ||
                 (IbPar_rms_tmp > FltThr_OverCurr_Silicon) ||
                 (IcPar_rms_tmp > FltThr_OverCurr_Silicon))
@@ -1313,7 +1316,8 @@ void npr_1ms_protection(void)
         ((MainSta2WordCtrl.DataBit.SingQR1 == 1) && (MainSta2Word.DataBit.SingQR1 == 0))) &&
        ((IaPar_rmsf < FltThr_UnderCurr_Silicon) ||
         (IbPar_rmsf < FltThr_UnderCurr_Silicon) ||
-        (IcPar_rmsf < FltThr_UnderCurr_Silicon))
+        (IcPar_rmsf < FltThr_UnderCurr_Silicon)) &&
+       (IabcPar_rmsf < FltThr_OverCurr_Silicon)
       )
    {
        if (FltCnt_OverTime_Single > 5500)
@@ -1336,7 +1340,8 @@ void npr_1ms_protection(void)
         ((MainSta2WordCtrl.DataBit.SingQR1 == 0) && (MainSta2Word.DataBit.SingQR1 == 1))) &&
        ((IaPar_rmsf > FltThr_OverCurr_Silicon) ||
         (IbPar_rmsf > FltThr_OverCurr_Silicon) ||
-        (IcPar_rmsf > FltThr_OverCurr_Silicon))
+        (IcPar_rmsf > FltThr_OverCurr_Silicon)) &&
+       (IabcPar_rmsf < FltThr_OverCurr_Silicon)
       )
    {
        if (FltCnt_OverTime_Single2 > 5500)
@@ -1359,7 +1364,8 @@ void npr_1ms_protection(void)
         ((MainSta2WordCtrl.DataBit.ParaQR2 == 1) && (MainSta2Word.DataBit.ParaQR2 == 0))) &&
        ((IaPar_rmsf < FltThr_UnderCurr_Silicon) ||
         (IbPar_rmsf < FltThr_UnderCurr_Silicon) ||
-        (IcPar_rmsf < FltThr_UnderCurr_Silicon))
+        (IcPar_rmsf < FltThr_UnderCurr_Silicon)) &&
+       (IabcPar_rmsf < FltThr_OverCurr_Silicon)
       )
    {
        if (FltCnt_OverTime_Parallel > 5500)
@@ -1382,7 +1388,8 @@ void npr_1ms_protection(void)
         ((MainSta2WordCtrl.DataBit.ParaQR2 == 0) && (MainSta2Word.DataBit.ParaQR2 == 1))) &&
        ((IaPar_rmsf > FltThr_OverCurr_Silicon) ||
         (IbPar_rmsf > FltThr_OverCurr_Silicon) ||
-        (IcPar_rmsf > FltThr_OverCurr_Silicon))
+        (IcPar_rmsf > FltThr_OverCurr_Silicon)) &&
+       (IabcPar_rmsf < FltThr_OverCurr_Silicon)
       )
    {
        if (FltCnt_OverTime_Parallel2 > 5500)
@@ -1432,6 +1439,7 @@ void GetVoltCurr(void)
     IaPar_rms -= ABS(IaPar_HalfMemory[SysCnt_10msRmsCalc]);
     IbPar_rms -= ABS(IbPar_HalfMemory[SysCnt_10msRmsCalc]);
     IcPar_rms -= ABS(IcPar_HalfMemory[SysCnt_10msRmsCalc]);
+    IabcPar_rms -= ABS(IabcPar_HalfMemory[SysCnt_10msRmsCalc]);
 
     IaOvh_rms -= ABS(IaOvh_HalfMemory[SysCnt_10msRmsCalc]);
     IbOvh_rms -= ABS(IbOvh_HalfMemory[SysCnt_10msRmsCalc]);
@@ -1464,6 +1472,7 @@ void GetVoltCurr(void)
     IaPar_HalfMemory[SysCnt_10msRmsCalc] = IaPar;
     IbPar_HalfMemory[SysCnt_10msRmsCalc] = IbPar;
     IcPar_HalfMemory[SysCnt_10msRmsCalc] = IcPar;
+    IabcPar_HalfMemory[SysCnt_10msRmsCalc] = IabcPar;
 
     IaOvh_HalfMemory[SysCnt_10msRmsCalc] = IaOvh;
     IbOvh_HalfMemory[SysCnt_10msRmsCalc] = IbOvh;
@@ -1496,6 +1505,7 @@ void GetVoltCurr(void)
     IaPar_rms += ABS(IaPar_HalfMemory[SysCnt_10msRmsCalc]);
     IbPar_rms += ABS(IbPar_HalfMemory[SysCnt_10msRmsCalc]);
     IcPar_rms += ABS(IcPar_HalfMemory[SysCnt_10msRmsCalc]);
+    IabcPar_rms += ABS(IabcPar_HalfMemory[SysCnt_10msRmsCalc]);
 
     IaOvh_rms += ABS(IaOvh_HalfMemory[SysCnt_10msRmsCalc]);
     IbOvh_rms += ABS(IbOvh_HalfMemory[SysCnt_10msRmsCalc]);
@@ -1563,6 +1573,7 @@ void GetVoltCurr(void)
     IaPar_rmsf = IaPar_rmsf * 0.9999 + fabsf((float)IaPar_rms * 0.0000000966);
     IbPar_rmsf = IbPar_rmsf * 0.9999 + fabsf((float)IbPar_rms * 0.0000000966);
     IcPar_rmsf = IcPar_rmsf * 0.9999 + fabsf((float)IcPar_rms * 0.0000000955);
+    IabcPar_rmsf = IabcPar_rmsf * 0.9999 + fabsf((float)IabcPar_rms * 0.0000000966);
 
     UaOut_rmsf = UaOut_rmsf * 0.9999 + fabsf((float)UaOut_rms * 0.0000000970);
     UbOut_rmsf = UbOut_rmsf * 0.9999 + fabsf((float)UbOut_rms * 0.0000000966);
@@ -1721,6 +1732,7 @@ void RmsFillter(void)
 	IaPar_rmsf = IaPar_rmsf * 0.995 + IaPar_rms * 0.005;
 	IbPar_rmsf = IbPar_rmsf * 0.995 + IbPar_rms * 0.005;
 	IcPar_rmsf = IcPar_rmsf * 0.995 + IcPar_rms * 0.005;
+	IabcPar_rmsf = IabcPar_rmsf * 0.995 + IabcPar_rms * 0.005;
 
 	UaOut_rmsf = UaOut_rmsf * 0.995 + UaOut_rms * 0.005;
 	UbOut_rmsf = UbOut_rmsf * 0.995 + UbOut_rms * 0.005;

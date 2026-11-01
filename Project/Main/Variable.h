@@ -41,7 +41,7 @@ extern float Iout_Imbalance, Uout_Imbalance;
 
 extern long UabSl, UbcSl, UcaSl;
 extern long UabPar, UbcPar, UcaPar;
-extern long IaPar, IbPar, IcPar;
+extern long IaPar, IbPar, IcPar, IabcPar;
 extern long IaOvh, IbOvh, IcOvh;
 extern long UaOut, UbOut, UcOut;
 extern long UabOut, UbcOut, UcaOut;
@@ -52,7 +52,7 @@ extern float FpgaMotorFreq2;
 
 extern float UabSl_rmsf, UbcSl_rmsf, UcaSl_rmsf;
 extern float UabPar_rmsf, UbcPar_rmsf, UcaPar_rmsf;
-extern float IaPar_rmsf, IbPar_rmsf, IcPar_rmsf;
+extern float IaPar_rmsf, IbPar_rmsf, IcPar_rmsf, IabcPar_rmsf;
 extern float IaOvh_rmsf, IbOvh_rmsf, IcOvh_rmsf;
 extern float UaOut_rmsf, UbOut_rmsf, UcOut_rmsf;
 extern float UabOut_rmsf, UbcOut_rmsf, UcaOut_rmsf;
@@ -62,7 +62,7 @@ extern float IaOut_rmsf, IbOut_rmsf, IcOut_rmsf;
 
 extern long UabSl_rms, UbcSl_rms, UcaSl_rms;
 extern long UabPar_rms, UbcPar_rms, UcaPar_rms;
-extern long IaPar_rms, IbPar_rms, IcPar_rms;
+extern long IaPar_rms, IbPar_rms, IcPar_rms, IabcPar_rms;
 extern long IaOvh_rms, IbOvh_rms, IcOvh_rms;
 extern long UaOut_rms, UbOut_rms, UcOut_rms;
 extern long UabOut_rms, UbcOut_rms, UcaOut_rms;
@@ -80,7 +80,7 @@ extern int Flag_RmsBufFull;
 extern int Flag_RmsBufFull2;
 extern long UabSl_HalfMemory[12], UbcSl_HalfMemory[12], UcaSl_HalfMemory[12];
 extern long UabPar_HalfMemory[12], UbcPar_HalfMemory[12], UcaPar_HalfMemory[12];
-extern long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12];
+extern long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12], IabcPar_HalfMemory[12];
 extern long IaOvh_HalfMemory[12], IbOvh_HalfMemory[12], IcOvh_HalfMemory[12];
 extern long UaOut_HalfMemory[12], UbOut_HalfMemory[12], UcOut_HalfMemory[12];
 extern long UabOut_HalfMemory[12], UbcOut_HalfMemory[12], UcaOut_HalfMemory[12];
@@ -146,6 +146,7 @@ extern unsigned int FltCnt_UnderCurr_Silicon;
 extern unsigned int FltCnt_OverCurr_Silicon;
 extern unsigned int FltFlg_Start_Silicon;
 extern unsigned int FltCnt_Start_Silicon;
+extern unsigned int AlmCnt_OverIabc_Curr;
 
 extern float AlmThr_UnderVolt_Phase;
 extern float AlmThr_OverVolt_Work1;
