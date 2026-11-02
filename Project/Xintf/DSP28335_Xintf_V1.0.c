@@ -159,6 +159,7 @@ void Palarell_Extern_ADCScan(void)
 	IaPar = (long)((float)IaPar_ad * KGIAD);
 	IbPar = (long)((float)IbPar_ad * KGIAD);
 	IcPar = (long)((float)IcPar_ad * KGIAD);
+    IabcPar = IaPar + IbPar + IcPar;
 
 	IaOvh = (long)((float)IaOvh_ad * KGIAD);
 	IbOvh = (long)((float)IbOvh_ad * KGIAD);

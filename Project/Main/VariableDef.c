@@ -16,7 +16,7 @@ float Iout_Imbalance=0, Uout_Imbalance=0;
 
 long UabSl=0, UbcSl=0, UcaSl=0;
 long UabPar=0, UbcPar=0, UcaPar=0;
-long IaPar=0, IbPar=0, IcPar=0;
+long IaPar=0, IbPar=0, IcPar=0, IabcPar=0;
 long IaOvh=0, IbOvh=0, IcOvh=0;
 long UaOut=0, UbOut=0, UcOut=0;
 long UabOut=0, UbcOut, UcaOut=0;
@@ -24,7 +24,7 @@ float FpgaMotorFreq=0;
 
 float UabSl_rmsf=0, UbcSl_rmsf=0, UcaSl_rmsf=0;
 float UabPar_rmsf=0, UbcPar_rmsf=0, UcaPar_rmsf=0;
-float IaPar_rmsf=0, IbPar_rmsf=0, IcPar_rmsf=0;
+float IaPar_rmsf=0, IbPar_rmsf=0, IcPar_rmsf=0, IabcPar_rmsf=0;
 float IaOvh_rmsf=0, IbOvh_rmsf=0, IcOvh_rmsf=0;
 float UaOut_rmsf=0, UbOut_rmsf=0, UcOut_rmsf=0;
 float UabOut_rmsf=0, UbcOut_rmsf=0, UcaOut_rmsf=0;
@@ -34,7 +34,7 @@ float IaOut_rmsf=0, IbOut_rmsf=0, IcOut_rmsf=0;
 
 long UabSl_rms=0, UbcSl_rms=0, UcaSl_rms=0;
 long UabPar_rms=0, UbcPar_rms=0, UcaPar_rms=0;
-long IaPar_rms=0, IbPar_rms=0, IcPar_rms=0;
+long IaPar_rms=0, IbPar_rms=0, IcPar_rms=0, IabcPar_rms=0;
 long IaOvh_rms=0, IbOvh_rms=0, IcOvh_rms=0;
 long UaOut_rms=0, UbOut_rms=0, UcOut_rms=0;
 long UabOut_rms=0, UbcOut_rms=0, UcaOut_rms=0;
@@ -46,7 +46,7 @@ float P_Sys=0, Q_Sys=0, S_Sys=0, PF_Sys=0;
 int Flag_RmsBufFull=0;
 long UabSl_HalfMemory[12], UbcSl_HalfMemory[12], UcaSl_HalfMemory[12];
 long UabPar_HalfMemory[12], UbcPar_HalfMemory[12], UcaPar_HalfMemory[12];
-long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12];
+long IaPar_HalfMemory[12], IbPar_HalfMemory[12], IcPar_HalfMemory[12], IabcPar_HalfMemory[12];
 long IaOvh_HalfMemory[12], IbOvh_HalfMemory[12], IcOvh_HalfMemory[12];
 long UaOut_HalfMemory[12], UbOut_HalfMemory[12], UcOut_HalfMemory[12];
 long UabOut_HalfMemory[12], UbcOut_HalfMemory[12]={0}, UcaOut_HalfMemory[12];
@@ -104,6 +104,7 @@ unsigned int FltCnt_UnderCurr_Silicon;
 unsigned int FltCnt_OverCurr_Silicon;
 unsigned int FltFlg_Start_Silicon;
 unsigned int FltCnt_Start_Silicon;
+unsigned int AlmCnt_OverIabc_Curr;
 
 float AlmThr_UnderVolt_Phase;
 float AlmThr_OverVolt_Work1;
@@ -758,11 +759,12 @@ void variable_init(void)
     FltCnt_OverCurr_Silicon = 0;
     FltFlg_Start_Silicon = 0;
     FltCnt_Start_Silicon = 0;
+    AlmCnt_OverIabc_Curr = 0;
 
 	Cap_Ctrl_Word.DataInt=0x2F;
 	Can_External_Addr = 0x02;
 	FltThr_UnderCurr_Silicon = 5;
-	FltThr_OverCurr_Silicon = 10;
+	FltThr_OverCurr_Silicon = 20;
 	Auto_Restarttime_Self = 80;
 	Auto_Restarttime_Para_Request = 60;
 	Auto_SingParaConv_Time = 10;
@@ -785,6 +787,7 @@ void variable_init(void)
     memset(IaPar_HalfMemory, 0, sizeof(IaPar_HalfMemory));
     memset(IbPar_HalfMemory, 0, sizeof(IbPar_HalfMemory));
     memset(IcPar_HalfMemory, 0, sizeof(IcPar_HalfMemory));
+    memset(IabcPar_HalfMemory, 0, sizeof(IabcPar_HalfMemory));
     memset(IaOvh_HalfMemory, 0, sizeof(IaOvh_HalfMemory));
     memset(IbOvh_HalfMemory, 0, sizeof(IbOvh_HalfMemory));
     memset(IcOvh_HalfMemory, 0, sizeof(IcOvh_HalfMemory));
@@ -796,14 +799,14 @@ void variable_init(void)
     memset(UcaOut_HalfMemory, 0, sizeof(UcaOut_HalfMemory));
     UabSl_rms=0; UbcSl_rms=0; UcaSl_rms=0;
     UabPar_rms=0; UbcPar_rms=0; UcaPar_rms=0;
-    IaPar_rms=0; IbPar_rms=0; IcPar_rms=0;
+    IaPar_rms=0; IbPar_rms=0; IcPar_rms=0, IabcPar_rms=0;
     IaOvh_rms=0; IbOvh_rms=0; IcOvh_rms=0;
     UaOut_rms=0; UbOut_rms=0; UcOut_rms=0;
     UabOut_rms=0; UbcOut_rms=0; UcaOut_rms=0;
 
     UabSl_rmsf=0; UbcSl_rmsf=0; UcaSl_rmsf=0;
     UabPar_rmsf=0; UbcPar_rmsf=0; UcaPar_rmsf=0;
-    IaPar_rmsf=0; IbPar_rmsf=0; IcPar_rmsf=0;
+    IaPar_rmsf=0; IbPar_rmsf=0; IcPar_rmsf=0; IabcPar_rmsf=0;
     IaOvh_rmsf=0; IbOvh_rmsf=0; IcOvh_rmsf=0;
     UaOut_rmsf=0; UbOut_rmsf=0; UcOut_rmsf=0;
     UabOut_rmsf=0; UbcOut_rmsf=0; UcaOut_rmsf=0;

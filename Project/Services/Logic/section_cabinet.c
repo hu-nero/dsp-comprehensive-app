@@ -372,7 +372,6 @@ Cabinet_SetCabinetReset(CabinetContext_t* Context)
     Context->recovery_degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
     Context->recovery_degauss_start_time = 0;
     Context->recovery_degauss_delay_ms = 0;
-    FaultWord1.DataBit.Bit9 = 0;
     // 复位故障
     NPR_FaultCode = 0;
     AlarmWord1.DataInt = 0;
@@ -2132,18 +2131,30 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
         {
 			// 新故障
 			fault_ctx->fault_status = true;
+            if (NPR_FaultCode == 25 || NPR_FaultCode == 29)
+            {
+                fault_ctx->last_fault_timestamp = hal_timer_get_timestamp();
+            }
         }
 
         // 故障清除
         if (NPR_FaultCode == 0 && fault_ctx->u16npr_old_code != 0)
         {
             uint16_t cleared_fault = fault_ctx->u16npr_old_code;
+            uint32_t now = hal_timer_get_timestamp();
             bool allow_recovery = false;
 
-            // 水流量故障始终允许
+            // 水流量故障，等待1820s
             if (cleared_fault == 25 || cleared_fault == 29)
             {
-                allow_recovery = true;
+                if ((now - fault_ctx->last_fault_timestamp) <= (Auto_Restarttime_Flow * 1000))
+                {
+                    allow_recovery = true;
+                }
+                else
+                {
+                    allow_recovery = false;
+                }
             }
             else
             {
@@ -2154,7 +2165,6 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
                 }
                 else
                 {
-                    uint32_t now = hal_timer_get_timestamp();
                     // 同一故障，是否超时
                     if ((now - fault_ctx->last_fault_timestamp) >= FAULT_RETRY_INTERVAL_MS)
                     {
@@ -2170,10 +2180,15 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
             // 检查故障码是否在允许自动恢复的范围内
             if ((allow_recovery) && (!allow_convert_single) &&
                     (((cleared_fault >= 17) && (cleared_fault <= 22)) ||
-                     (cleared_fault == 29) || (cleared_fault == 25) ||
-                     (cleared_fault == 32) || (cleared_fault == 33)))
+                     (cleared_fault == 25) || (cleared_fault == 29)   ||
+                     (cleared_fault == 27) ||
+                     ((cleared_fault >= 31) && (cleared_fault <= 33))
+                    )
+               )
             {
-                if ((cleared_fault >= 17) && (cleared_fault <= 22))
+                if (((cleared_fault >= 17) && (cleared_fault <= 22)) ||
+                    (cleared_fault == 27)
+                   )
                 {
                     fault_ctx->last_fault_code = cleared_fault;
                     fault_ctx->last_fault_timestamp = hal_timer_get_timestamp();
@@ -2213,7 +2228,26 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
                         Context->fault_recovery_state = AUTO_RECOVERY_IDLE;
                     }
                     Context->fault_timer_start = hal_timer_get_timestamp();
-                    Context->fault_timer_duration = Auto_Restarttime_Flow * 1000;
+                    Context->fault_timer_duration = Auto_Restarttime_Self * 1000;
+                }
+                // 单机回路有开关断开故障
+                else if (cleared_fault == 31)
+                {
+                    fault_ctx->last_fault_code = cleared_fault;
+                    fault_ctx->last_fault_timestamp = hal_timer_get_timestamp();
+                    // 恢复阶段
+                    if (Context->fault_recovery_ctx.state_before_fault == CABINET_STATE_SINGLE)
+                    {
+                        Context->fault_recovery_state = AUTO_RECOVERY_PWR_RESTART_JUDGMENT_PROCESS;
+                        allow_convert_single = false;
+                    }
+                    else
+                    {
+                        Context->fault_recovery_state = AUTO_RECOVERY_IDLE;
+                        allow_convert_single = false;
+                    }
+                    Context->fault_timer_start = hal_timer_get_timestamp();
+                    Context->fault_timer_duration = Auto_Restarttime_Self * 1000;
                 }
                 // 并机回路有开关断开故障
                 else if (cleared_fault == 32)
@@ -2250,13 +2284,17 @@ Cabinet_ExecuteFaultAutoReset(CabinetContext_t* Context)
                     }
                 }
             }
-            else if ((allow_recovery == 0) && (allow_convert_single == 0))
+            else if ((allow_recovery == 0) &&
+                     (allow_convert_single == 0) &&
+                     ((cleared_fault != 25) && (cleared_fault != 29))
+                    )
             {
                 NPR_FaultCode = cleared_fault;
             }
             // 第二次恢复，转单机
             else if ((allow_convert_single) &&
                      (((cleared_fault >= 17) && (cleared_fault <= 22)) ||
+                      (cleared_fault == 27) ||
                       (cleared_fault == 32)
                      )
                     )
@@ -2505,6 +2543,7 @@ static ExecuteResult_t
 Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
 {
     static uint16_t fltCount = 0;
+    static uint16_t delay_count = 0;
 	ExecuteResult_t res;
     // 检修回路接通则故障消磁不执行
     if(Context->switch_list.A3K17_switch == SWITCH_ON)
@@ -2586,6 +2625,7 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
         Context->target_state = CABINET_STATE_INVALID;
         Context->flt_degauss_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_START;
         Context->fault_recovery_ctx.fault_status = false;
+        delay_count = 0;
     }
 
 	// 子状态消磁
@@ -2594,6 +2634,13 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
 		case AUTO_RECOVERY_SUB_DEGAUSS_START:
 			{
                 static uint16_t hascycle_count = 0;
+
+                // 延时500ms,再消磁
+                if (delay_count < 500)
+                {
+                    delay_count ++;
+                    return RESULT_WAIT;
+                }
 				if (Cabinet_HasCycle(Context))
 				{
                     hascycle_count ++;
@@ -2673,6 +2720,8 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
                             AdapterStatus_t sync_adapter_status = CAN_Adapter_GetAdapterStatus();
 
                             if (((NPR_FaultCode >= 17) && (NPR_FaultCode <= 22)) ||
+                                (NPR_FaultCode == 27) ||
+                                (NPR_FaultCode == 31) ||
                                 (NPR_FaultCode == 32) ||
                                 ((NPR_FaultCode == 33) && ((((sync_status>>11)&1) == 0) ||
                                                            (sync_adapter_status.sync_online_status == true)
@@ -2692,6 +2741,8 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
                                 FaultWord_Clear(22);
                                 FaultWord_Clear(1); //清空NPR_FaultCode=33
                                 AlarmWord_Clear(16);//清空告警码16
+                                FaultWord_Clear(27);
+                                FaultWord_Clear(31);
                                 FaultWord_Clear(32);
                             }
                         }
@@ -2717,11 +2768,13 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
                 Cabinet_SetAlarm(Context, ALARM_QR3_STATE_ERR, "degauss failed");
 				Context->flt_degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
 		        Context->emergency_stop_status = false;
+                delay_count = 0;
 			}
 			break;
 		default:
 			{
 				Context->flt_degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
+                delay_count = 0;
 			}
 			break;
 	}
@@ -3988,6 +4041,14 @@ Cabinet_ProcessFaultReset(CabinetContext_t* Context)
                 {
                     Context->fault_recovery_state = AUTO_RECOVERY_FAILED;
                     Cabinet_SetAlarm(Context, ALARM_AUTO_SELFSTART_FAL, "cabinet self start failed");
+                    Cabinet_ErrBranch(Context);
+                    // 新故障
+                    Context->fault_recovery_ctx.fault_status = true;
+                    if (Context->fault_recovery_ctx.last_fault_code == 31)
+                    {
+                        NPR_FaultCode = 31;
+                        Context->state = CABINET_STATE_SINGLE;
+                    }
                 }
             }
             break;

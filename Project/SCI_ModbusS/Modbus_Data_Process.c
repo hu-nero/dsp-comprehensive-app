@@ -48,6 +48,7 @@ void Modbus_Send_To_HMI(void)
 	InputRegBuf[36] = SysTimeser_cmd;
 	InputRegBuf[37] = FltSelfRecvWord.DataInt;
 	InputRegBuf[38] = HMI_Ver;
+//	InputRegBuf[39] = IabcPar_rmsf * 10;
 
 	if(ParaDownloadCtrlWord == 0)
 	{
