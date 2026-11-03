@@ -1022,6 +1022,16 @@ void npr_1s_protection(void)
             (IabcPar_rmsf < FltThr_OverCurr_Silicon)
            )
         {
+        	if (AlmCnt_UnderCurr_Silicon > 2)
+			{
+                AlmCnt_UnderCurr_Silicon = 2;
+                AlarmWord_Map(30);
+			}
+            else
+            {
+                AlmCnt_UnderCurr_Silicon ++;
+            }
+
         	if(FltCnt_UnderCurr_Silicon > 7)
 			{
 				FltCnt_UnderCurr_Silicon = 7;
@@ -1036,11 +1046,15 @@ void npr_1s_protection(void)
         else
         {
 			FltCnt_UnderCurr_Silicon = 0;
+            AlmCnt_UnderCurr_Silicon = 0;
+            AlarmWord_Clear(30);
         }
     }
     else
     {
         FltCnt_UnderCurr_Silicon = 0;
+        AlmCnt_UnderCurr_Silicon = 0;
+        AlarmWord_Clear(30);
     }
 
 	if ((MainStusWord.DataBit.Running != 1) &&
@@ -1055,6 +1069,16 @@ void npr_1s_protection(void)
             (IabcPar_rmsf < FltThr_OverCurr_Silicon)
            )
         {
+        	if (AlmCnt_OverCurr_Silicon > 2)
+			{
+                AlmCnt_OverCurr_Silicon = 2;
+                AlarmWord_Map(31);
+			}
+            else
+            {
+                AlmCnt_OverCurr_Silicon ++;
+            }
+
 			if(FltCnt_OverCurr_Silicon > 7)
 			{
 				FltCnt_OverCurr_Silicon = 7;
@@ -1069,11 +1093,15 @@ void npr_1s_protection(void)
 		else
 		{
 			FltCnt_OverCurr_Silicon = 0;
+			AlmCnt_OverCurr_Silicon = 0;
+            AlarmWord_Clear(31);
 		}
     }
     else
     {
         FltCnt_OverCurr_Silicon = 0;
+        AlmCnt_OverCurr_Silicon = 0;
+        AlarmWord_Clear(31);
     }
 
     if (IabcPar_rmsf > FltThr_OverCurr_Silicon)
@@ -1081,6 +1109,7 @@ void npr_1s_protection(void)
         AlmCnt_OverIabc_Curr ++;
         if(AlmCnt_OverIabc_Curr > 5)
         {
+            AlmCnt_OverIabc_Curr = 5;
             AlarmWord_Map(29);
         }
     }
@@ -1533,9 +1562,9 @@ void GetVoltCurr(void)
     UbOut_rmsf = UbOut_rmsf * 0.9999 + fabsf((float)UbOut_rms * 0.0000000955);
     UcOut_rmsf = UcOut_rmsf * 0.9999 + fabsf((float)UcOut_rms * 0.0000000955);
 
-    UabOut_rmsf = UabOut_rmsf * 0.9999 + fabsf((float)UabOut_rms * 0.0000000960);
-    UbcOut_rmsf = UbcOut_rmsf * 0.9999 + fabsf((float)UbcOut_rms * 0.0000000955);
-    UcaOut_rmsf = UcaOut_rmsf * 0.9999 + fabsf((float)UcaOut_rms * 0.0000000955);
+    UabOut_rmsf = UabOut_rmsf * 0.99999 + fabsf((float)UabOut_rms * 0.00000000960);
+    UbcOut_rmsf = UbcOut_rmsf * 0.99999 + fabsf((float)UbcOut_rms * 0.00000000955);
+    UcaOut_rmsf = UcaOut_rmsf * 0.99999 + fabsf((float)UcaOut_rms * 0.00000000955);
 
     P_Work = P_Work*0.9999 + (float)P_sum * 8.3333334e-10f; // x/12/10000/10000
     Q_Work = Q_Work*0.9999 + (float)Q_sum * 4.8112522e-10f; // x/12/10000/1.732/10000

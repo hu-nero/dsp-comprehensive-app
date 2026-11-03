@@ -107,6 +107,8 @@ extern unsigned int FltCntThr_OverLow_Flow1;
 extern unsigned int FltCnt_OverLow_Flow2;
 extern unsigned int FltCntThr_OverLow_Flow2;
 
+extern unsigned int AlmCnt_UnderCurr_Silicon;
+extern unsigned int AlmCnt_OverCurr_Silicon;
 extern unsigned int FltCnt_UnderCurr_Silicon;
 extern unsigned int FltCnt_OverCurr_Silicon;
 extern unsigned int FltFlg_Start_Silicon;
