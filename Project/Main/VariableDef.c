@@ -116,6 +116,8 @@ unsigned int FltCntThr_OverLow_Flow1;
 unsigned int FltCnt_OverLow_Flow2;
 unsigned int FltCntThr_OverLow_Flow2;
 
+unsigned int AlmCnt_UnderCurr_Silicon;
+unsigned int AlmCnt_OverCurr_Silicon;
 unsigned int FltCnt_UnderCurr_Silicon;
 unsigned int FltCnt_OverCurr_Silicon;
 unsigned int FltFlg_Start_Silicon;
@@ -791,6 +793,8 @@ void variable_init(void)
     FltThr_OverLow_Flow2=3;
     Auto_Restarttime_Flow=1820;
 
+    AlmCnt_UnderCurr_Silicon = 0;
+    AlmCnt_OverCurr_Silicon = 0;
     FltCnt_UnderCurr_Silicon = 0;
     FltCnt_OverCurr_Silicon = 0;
     FltFlg_Start_Silicon = 0;

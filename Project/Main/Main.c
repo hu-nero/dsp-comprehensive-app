@@ -1016,6 +1016,16 @@ void npr_1s_protection(void)
             (IabcPar_rmsf < FltThr_OverCurr_Silicon)
            )
         {
+        	if (AlmCnt_UnderCurr_Silicon > 2)
+			{
+                AlmCnt_UnderCurr_Silicon = 2;
+                AlarmWord_Map(30);
+			}
+            else
+            {
+                AlmCnt_UnderCurr_Silicon ++;
+            }
+
         	if(FltCnt_UnderCurr_Silicon > 7)
 			{
 				FltCnt_UnderCurr_Silicon = 7;
@@ -1030,11 +1040,15 @@ void npr_1s_protection(void)
         else
         {
 			FltCnt_UnderCurr_Silicon = 0;
+            AlmCnt_UnderCurr_Silicon = 0;
+            AlarmWord_Clear(30);
         }
     }
     else
     {
         FltCnt_UnderCurr_Silicon = 0;
+        AlmCnt_UnderCurr_Silicon = 0;
+        AlarmWord_Clear(30);
     }
 
 	if ((MainStusWord.DataBit.Running != 1) &&
@@ -1049,25 +1063,39 @@ void npr_1s_protection(void)
             (IabcPar_rmsf < FltThr_OverCurr_Silicon)
            )
         {
-            if(FltCnt_OverCurr_Silicon > 7)
-            {
-                FltCnt_OverCurr_Silicon = 7;
-                NPR_FaultCode = 28;
-                FaultWord_Map(28);
-            }
+        	if (AlmCnt_OverCurr_Silicon > 2)
+			{
+                AlmCnt_OverCurr_Silicon = 2;
+                AlarmWord_Map(31);
+			}
             else
             {
-                FltCnt_OverCurr_Silicon ++;
+                AlmCnt_OverCurr_Silicon ++;
             }
-        }
-        else
-        {
-            FltCnt_OverCurr_Silicon = 0;
-        }
+
+			if(FltCnt_OverCurr_Silicon > 7)
+			{
+				FltCnt_OverCurr_Silicon = 7;
+				NPR_FaultCode = 28;
+				FaultWord_Map(28);
+			}
+			else
+			{
+				FltCnt_OverCurr_Silicon ++;
+			}
+		}
+		else
+		{
+			FltCnt_OverCurr_Silicon = 0;
+			AlmCnt_OverCurr_Silicon = 0;
+            AlarmWord_Clear(31);
+		}
     }
     else
     {
         FltCnt_OverCurr_Silicon = 0;
+        AlmCnt_OverCurr_Silicon = 0;
+        AlarmWord_Clear(31);
     }
 
     if (IabcPar_rmsf > FltThr_OverCurr_Silicon)
@@ -1075,6 +1103,7 @@ void npr_1s_protection(void)
         AlmCnt_OverIabc_Curr ++;
         if(AlmCnt_OverIabc_Curr > 5)
         {
+            AlmCnt_OverIabc_Curr = 5;
             AlarmWord_Map(29);
         }
     }
