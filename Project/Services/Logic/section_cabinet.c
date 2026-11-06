@@ -1583,6 +1583,9 @@ Cabinet_ErrBranch(CabinetContext_t* Context)
     (void)Context->switch_feed(DI_ID_BUS1);
     (void)Context->switch_feed(DI_ID_SHORT1);
     (void)Context->switch_feed(DI_ID_SHORT2);
+    // 恢复消磁断开
+    Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
+    Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
     // 状态转换处理
     switch (Context->state)
     {
@@ -2775,6 +2778,7 @@ Cabinet_Execute10sDegauss1Procedure(CabinetContext_t* Context)
         case AUTO_RECOVERY_SUB_DEGAUSS_FAILED:
             {
                 // 失败
+                Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
                 Cabinet_SetAlarm(Context, ALARM_QR3_STATE_ERR, "degauss failed");
                 Context->degauss1_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
                 res = RESULT_FAILED;
@@ -2878,6 +2882,7 @@ Cabinet_Execute10sDegauss2Procedure(CabinetContext_t* Context)
         case AUTO_RECOVERY_SUB_DEGAUSS_FAILED:
             {
                 // 失败
+                Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
                 Cabinet_SetAlarm(Context, ALARM_QR8_STATE_ERR, "Recovery degauss command failed");
                 Context->degauss2_10s_state.degauss_sub_state = AUTO_RECOVERY_SUB_INVALID;
                 res = RESULT_FAILED;

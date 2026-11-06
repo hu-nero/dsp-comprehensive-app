@@ -60,6 +60,7 @@ void Modbus_Send_To_HMI(void)
 	InputRegBuf[48] = SwitchWord5.DataInt;
 	InputRegBuf[49] = SwitchWord6.DataInt;
 	InputRegBuf[50] = IabcPar_rmsf * 10;
+	InputRegBuf[51] = IabcOvh_rmsf * 10;
 
 	if(ParaDownloadCtrlWord == 0)
 	{

@@ -18,7 +18,7 @@ const struct DiscreteRegType sDiscReg_Group[]=
 /*********************************************************************************/
 const struct InputRegType sInputReg_Group[]=
 {
-/* Total- 12 */     51, (void*)&RTUGroup[2],
+/* Total- 12 */     52, (void*)&RTUGroup[2],
 /* Line -  1 */ 0x0000, (void*)&InputRegBuf[0],
 /* Line -  2 */ 0x0001, (void*)&InputRegBuf[1],
 /* Line -  3 */ 0x0002, (void*)&InputRegBuf[2],
@@ -70,6 +70,7 @@ const struct InputRegType sInputReg_Group[]=
 /* Line - 49 */ 0x0030, (void*)&InputRegBuf[48],
 /* Line - 50 */ 0x0031, (void*)&InputRegBuf[49],
 /* Line - 51 */ 0x0032, (void*)&InputRegBuf[50],
+/* Line - 52 */ 0x0033, (void*)&InputRegBuf[51],
 };
 /*********************************************************************************/
 const struct HoldRegType sHoldReg_Group[]=

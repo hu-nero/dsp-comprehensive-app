@@ -164,6 +164,7 @@ void Palarell_Extern_ADCScan(void)
 	IaOvh = (long)((float)IaOvh_ad * KGIAD);
 	IbOvh = (long)((float)IbOvh_ad * KGIAD);
 	IcOvh = (long)((float)IcOvh_ad * KGIAD);
+	IabcOvh = IaOvh + IbOvh + IcOvh;
 
 	UabSl = (long)((float)UabSl_ad * KGVAD); //single parallel
 	UbcSl = (long)((float)UbcSl_ad * KGVAD);
