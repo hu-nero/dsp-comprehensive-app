@@ -1549,22 +1549,22 @@ void GetVoltCurr(void)
     UbcPar_rmsf = UbcPar_rmsf * 0.9999 + fabsf((float)UbcPar_rms * 0.0000000955);
     UcaPar_rmsf = UcaPar_rmsf * 0.9999 + fabsf((float)UcaPar_rms * 0.0000000960);
 
-    IaOvh_rmsf = IaOvh_rmsf * 0.9999 + fabsf((float)IaOvh_rms * 0.0000000966);
-    IbOvh_rmsf = IbOvh_rmsf * 0.9999 + fabsf((float)IbOvh_rms * 0.0000000955);
-    IcOvh_rmsf = IcOvh_rmsf * 0.9999 + fabsf((float)IcOvh_rms * 0.0000000966);
+    IaOvh_rmsf = IaOvh_rmsf * 0.99995 + fabsf((float)IaOvh_rms * 0.0000000483);//0.0000000966
+    IbOvh_rmsf = IbOvh_rmsf * 0.99995 + fabsf((float)IbOvh_rms * 0.00000004775);//0.0000000955
+    IcOvh_rmsf = IcOvh_rmsf * 0.99995 + fabsf((float)IcOvh_rms * 0.0000000483);//0.0000000966
 
-    IaPar_rmsf = IaPar_rmsf * 0.9999 + fabsf((float)IaPar_rms * 0.0000000966);
-    IbPar_rmsf = IbPar_rmsf * 0.9999 + fabsf((float)IbPar_rms * 0.0000000955);
-    IcPar_rmsf = IcPar_rmsf * 0.9999 + fabsf((float)IcPar_rms * 0.0000000966);
+    IaPar_rmsf = IaPar_rmsf * 0.99995 + fabsf((float)IaPar_rms * 0.0000000483);//0.0000000966
+    IbPar_rmsf = IbPar_rmsf * 0.99995 + fabsf((float)IbPar_rms * 0.00000004775);//0.0000000955
+    IcPar_rmsf = IcPar_rmsf * 0.99995 + fabsf((float)IcPar_rms * 0.0000000483);//0.0000000966
     IabcPar_rmsf = IabcPar_rmsf * 0.9999 + fabsf((float)IabcPar_rms * 0.0000000966);
 
     UaOut_rmsf = UaOut_rmsf * 0.9999 + fabsf((float)UaOut_rms * 0.0000000960);
     UbOut_rmsf = UbOut_rmsf * 0.9999 + fabsf((float)UbOut_rms * 0.0000000955);
     UcOut_rmsf = UcOut_rmsf * 0.9999 + fabsf((float)UcOut_rms * 0.0000000955);
 
-    UabOut_rmsf = UabOut_rmsf * 0.99999 + fabsf((float)UabOut_rms * 0.00000000960);
-    UbcOut_rmsf = UbcOut_rmsf * 0.99999 + fabsf((float)UbcOut_rms * 0.00000000955);
-    UcaOut_rmsf = UcaOut_rmsf * 0.99999 + fabsf((float)UcaOut_rms * 0.00000000955);
+    UabOut_rmsf = UabOut_rmsf * 0.99995 + fabsf((float)UabOut_rms * 0.0000000483); //0.0000000966
+    UbcOut_rmsf = UbcOut_rmsf * 0.99995 + fabsf((float)UbcOut_rms * 0.00000004775);//0.0000000955
+    UcaOut_rmsf = UcaOut_rmsf * 0.99995 + fabsf((float)UcaOut_rms * 0.00000004775);//0.0000000955
 
     P_Work = P_Work*0.9999 + (float)P_sum * 8.3333334e-10f; // x/12/10000/10000
     Q_Work = Q_Work*0.9999 + (float)Q_sum * 4.8112522e-10f; // x/12/10000/1.732/10000

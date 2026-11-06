@@ -1531,6 +1531,8 @@ Cabinet_ErrBranch(CabinetContext_t* Context)
     (void)Context->switch_feed(DI_ID_SINGLE);
     (void)Context->switch_feed(DI_ID_BUS1);
     (void)Context->switch_feed(DI_ID_Short);
+    // 恢复消磁断开
+    Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
     // 状态转换处理
     switch (Context->state)
     {
@@ -2508,6 +2510,7 @@ Cabinet_Execute10sDegaussProcedure(CabinetContext_t* Context)
                 if (res == RESULT_SUCCESS)
                 {
                     Context->degauss_10s_sub_state = AUTO_RECOVERY_SUB_INVALID;
+                    return res;
                 }
                 else if (res == RESULT_WAIT)
                 {
@@ -2515,17 +2518,17 @@ Cabinet_Execute10sDegaussProcedure(CabinetContext_t* Context)
                 }
                 else
                 {
-                    Context->degauss_10s_sub_state = AUTO_RECOVERY_SUB_INVALID;
+                    // 失败
+                    Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
+                    Context->degauss_10s_sub_state = AUTO_RECOVERY_SUB_DEGAUSS_FAILED;
                     Cabinet_SetAlarm(Context, ALARM_QR3_STATE_ERR, "degauss failed");
                     return res;
                 }
-
-                Context->degauss_10s_sub_state = AUTO_RECOVERY_SUB_INVALID;
             }
-            break;
         case AUTO_RECOVERY_SUB_DEGAUSS_FAILED:
             {
                 // 失败
+                Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
                 Context->degauss_10s_sub_state = AUTO_RECOVERY_SUB_INVALID;
                 res = RESULT_FAILED;
             }
@@ -2545,8 +2548,10 @@ Cabinet_ExecuteEmergencyStopDegaussProcedure(CabinetContext_t* Context)
     static uint16_t fltCount = 0;
     static uint16_t delay_count = 0;
 	ExecuteResult_t res;
-    // 检修回路接通则故障消磁不执行
-    if(Context->switch_list.A3K17_switch == SWITCH_ON)
+    // 工作回路断开、检修回路接通则故障消磁不执行
+    if ((Context->switch_list.A3QS1_switch == SWITCH_OFF) ||
+        (Context->switch_list.A3K17_switch == SWITCH_ON)
+       )
     {
         return RESULT_INVALID_STATE;
     }
