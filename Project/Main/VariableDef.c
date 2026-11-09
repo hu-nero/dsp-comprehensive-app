@@ -637,6 +637,12 @@ int Flag_HMISingCtrl=0;
 int Flag_HMIParaCtrl=0;
 int Flag_HMIDgssCtrl=0;
 int Flag_HMIRstRef=0;
+int Flag_HMI_RemSingStart=0;
+int Flag_HMI_RemSingEnd=0;
+int Flag_HMI_RemParaStart=0;
+int Flag_HMI_RemParaEnd=0;
+int Flag_HMI_RemDgssStart=0;
+int Flag_HMI_RemDgssEnd=0;
 
 // Fault Alarm Remap Word
 union DataBit_Type FltRemapWord1;

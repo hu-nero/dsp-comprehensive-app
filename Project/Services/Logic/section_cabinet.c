@@ -689,51 +689,6 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
             if ((Context->switch_last.single_switch == Context->switch_list.single_switch) &&
                 (Context->switch_last.bus1_switch == Context->switch_list.bus1_switch))
             {
-                // Dcs-485:读取旋钮状态
-                tmp_single_switch = UART485_Adapter_GetDcsSwitchCtrlStatus(UART485_ID_REM_SINGLE);
-                tmp_parallel_switch = UART485_Adapter_GetDcsSwitchCtrlStatus(UART485_ID_REM_PARALLEL);
-
-                if ((Context->state == CABINET_STATE_SINGLE) || (Context->state == CABINET_STATE_BACKUP))
-                {
-                    // 读取电源柜状态
-                    Context->power_status = CAN_Adapter_GetPowerStatus();
-                    if ((Context->power_status.run_state == POWER_STANDBY) ||
-                            (Context->power_status.run_state == POWER_FAULT))
-                    {
-                        tmp_single_switch = 2;
-                    }
-                }
-
-                if (tmp_single_switch == 1)
-                {
-                    Context->switch_last.single_switch = SWITCH_ON;
-                }
-                else if (tmp_single_switch == 2)
-                {
-                    Context->switch_last.single_switch = SWITCH_OFF;
-                }
-                else
-                {
-                    Context->switch_last.single_switch = Context->switch_list.single_switch;
-                }
-
-                if (tmp_parallel_switch == 1)
-                {
-                    Context->switch_last.bus1_switch = SWITCH_ON;
-                }
-                else if (tmp_parallel_switch == 2)
-                {
-                    Context->switch_last.bus1_switch = SWITCH_OFF;
-                }
-                else
-                {
-                    Context->switch_last.bus1_switch = Context->switch_list.bus1_switch;
-                }
-            }
-
-            if ((Context->switch_last.single_switch == Context->switch_list.single_switch) &&
-                (Context->switch_last.bus1_switch == Context->switch_list.bus1_switch))
-            {
                 // DCS-干节点:读取旋钮状态
                 single_switch = (SwitchState_t)Context->switch_feed(DI_ID_REM_SINGLE_START);
                 single_off_switch = (SwitchState_t)Context->switch_feed(DI_ID_REM_SINGLE_END);
@@ -1670,6 +1625,12 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     static uint16_t hmiSingleCount = 0;
     static uint16_t hmiParallelCount = 0;
     static uint16_t hmiDgssCount = 0;
+    static uint16_t hmiRemSingStartCount = 0;
+    static uint16_t hmiRemSingEndCount = 0;
+    static uint16_t hmiRemParaStartCount = 0;
+    static uint16_t hmiRemParaEndCount = 0;
+    static uint16_t hmiRemDgssStartCount = 0;
+    static uint16_t hmiRemDgssEndCount = 0;
     AdapterStatus_t adapter_status;
     CommSectionToSync_t section_to_sync_status;
 
@@ -1715,12 +1676,12 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     SwitchWord2.DataBit.DI_ID_IMPACT_VEHICLE = IOInput1.DataBit.Bit14;
     SwitchWord2.DataBit.DI_ID_COMPENSATION_VEHICLE = IOInput1.DataBit.Bit15;
 
-    SwitchWord3.DataBit.DI_ID_REMOTE_SINGLE_START = IOInput2.DataBit.Bit0;
-    SwitchWord3.DataBit.DI_ID_REMOTE_SINGLE_END = IOInput2.DataBit.Bit1;
-    SwitchWord3.DataBit.DI_ID_REMOTE_PARALLEL_START = IOInput2.DataBit.Bit2;
-    SwitchWord3.DataBit.DI_ID_REMOTE_PARALLEL_END = IOInput2.DataBit.Bit3;
-    SwitchWord3.DataBit.DI_ID_REMOTE_DEGAUSS_START = IOInput2.DataBit.Bit4;
-    SwitchWord3.DataBit.DI_ID_REMOTE_DEGAUSS_END = IOInput2.DataBit.Bit5;
+    SwitchWord3.DataBit.DI_ID_REMOTE_SINGLE_START = Flag_HMI_RemSingStart;
+    SwitchWord3.DataBit.DI_ID_REMOTE_SINGLE_END = Flag_HMI_RemSingEnd;
+    SwitchWord3.DataBit.DI_ID_REMOTE_PARALLEL_START = Flag_HMI_RemParaStart;
+    SwitchWord3.DataBit.DI_ID_REMOTE_PARALLEL_END = Flag_HMI_RemParaEnd;
+    SwitchWord3.DataBit.DI_ID_REMOTE_DEGAUSS_START = Flag_HMI_RemDgssStart;
+    SwitchWord3.DataBit.DI_ID_REMOTE_DEGAUSS_END = Flag_HMI_RemDgssEnd;
     SwitchWord3.DataBit.DI_ID_A3QR1 = IOInput2.DataBit.Bit6;
     SwitchWord3.DataBit.DI_ID_A3QR2 = IOInput2.DataBit.Bit7;
     SwitchWord3.DataBit.DI_ID_A3QS3 = IOInput2.DataBit.Bit8;
@@ -1785,6 +1746,86 @@ Cabinet_UpdateCommSectionToHMIStatus(CabinetContext_t* Context)
     else
     {
         hmiDgssCount = 0;
+    }
+
+    // 清除HMI的DCS保持信号
+    if (Flag_HMI_RemSingStart)
+    {
+        hmiRemSingStartCount ++;
+        if (hmiRemSingStartCount > 1000)
+        {
+            Flag_HMI_RemSingStart=0;
+            hmiRemSingStartCount = 0;
+        }
+    }
+    else
+    {
+        hmiRemSingStartCount = 0;
+    }
+    if (Flag_HMI_RemSingEnd)
+    {
+        hmiRemSingEndCount ++;
+        if (hmiRemSingEndCount > 1000)
+        {
+            Flag_HMI_RemSingEnd=0;
+            hmiRemSingEndCount = 0;
+        }
+    }
+    else
+    {
+        hmiRemSingEndCount = 0;
+    }
+    if (Flag_HMI_RemParaStart)
+    {
+        hmiRemParaStartCount ++;
+        if (hmiRemParaStartCount > 1000)
+        {
+            Flag_HMI_RemParaStart=0;
+            hmiRemParaStartCount = 0;
+        }
+    }
+    else
+    {
+        hmiRemParaStartCount = 0;
+    }
+    if (Flag_HMI_RemParaEnd)
+    {
+        hmiRemParaEndCount ++;
+        if (hmiRemParaEndCount > 1000)
+        {
+            Flag_HMI_RemParaEnd=0;
+            hmiRemParaEndCount = 0;
+        }
+    }
+    else
+    {
+        hmiRemParaEndCount = 0;
+    }
+    if (Flag_HMI_RemDgssStart)
+    {
+        hmiRemDgssStartCount ++;
+        if (hmiRemDgssStartCount > 1000)
+        {
+            Flag_HMI_RemDgssStart=0;
+            hmiRemDgssStartCount = 0;
+        }
+    }
+    else
+    {
+        hmiRemDgssStartCount = 0;
+    }
+    if (Flag_HMI_RemDgssEnd)
+    {
+        hmiRemDgssEndCount ++;
+        if (hmiRemDgssEndCount > 1000)
+        {
+            Flag_HMI_RemDgssEnd=0;
+            hmiRemDgssEndCount = 0;
+        }
+    }
+    else
+    {
+        hmiRemDgssEndCount = 0;
     }
 }
 

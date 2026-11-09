@@ -352,6 +352,7 @@ void IOInputCtrlFlag(void)
                 bool_io_rem_single_start = false;
                 CtrlCnt_IORemSingStartFeed = 0;
                 FlagRem_SingOn = 1;
+                Flag_HMI_RemSingStart = 1;
             }
         }
 
@@ -378,6 +379,7 @@ void IOInputCtrlFlag(void)
                 bool_io_rem_single_end = false;
                 CtrlCnt_IORemSingEndFeed = 0;
                 FlagRem_SingOff = 1;
+                Flag_HMI_RemSingEnd = 1;
             }
         }
 
@@ -404,6 +406,7 @@ void IOInputCtrlFlag(void)
                 bool_io_rem_parallel_start = false;
                 CtrlCnt_IORemParaStartFeed = 0;
                 FlagRem_ParaOn = 1;
+                Flag_HMI_RemParaStart = 1;
             }
         }
 
@@ -430,6 +433,7 @@ void IOInputCtrlFlag(void)
                 bool_io_rem_parallel_end = false;
                 CtrlCnt_IORemParaEndFeed = 0;
                 FlagRem_ParaOff = 1;
+                Flag_HMI_RemParaEnd = 1;
             }
         }
 
@@ -456,6 +460,7 @@ void IOInputCtrlFlag(void)
                 bool_io_rem_degauss_start = false;
                 CtrlCnt_IORemDgssStartFeed = 0;
                 FlagRem_DgssOn = 1;
+                Flag_HMI_RemDgssStart = 1;
             }
         }
 
@@ -482,6 +487,7 @@ void IOInputCtrlFlag(void)
                 bool_io_rem_degauss_end = false;
                 CtrlCnt_IORemDgssEndFeed = 0;
                 FlagRem_DgssOff = 1;
+                Flag_HMI_RemDgssEnd = 1;
             }
         }
     }
