@@ -742,6 +742,12 @@ extern int Flag_HMIParaCtrl;
 extern int Flag_HMIDgssCtrl;
 extern int Flag_HMIDgss2Ctrl;
 extern int Flag_HMIRstRef;
+extern int Flag_HMI_RemSingStart;
+extern int Flag_HMI_RemSingEnd;
+extern int Flag_HMI_RemParaStart;
+extern int Flag_HMI_RemParaEnd;
+extern int Flag_HMI_RemDgssStart;
+extern int Flag_HMI_RemDgss2Start;
 // Fault Alarm Remap Word
 extern union DataBit_Type FltRemapWord1;
 extern union DataBit_Type FltRemapWord2;

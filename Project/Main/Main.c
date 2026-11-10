@@ -180,7 +180,6 @@ void main(void)
         if(SysCnt_1s != SysCnt_1sOld)
         {
             SysCnt_1sOld = SysCnt_1s;
-            FunStatusUpdate();
             CalImbalance();
             FunRunLedUpdate();
             npr_1s_protection();
@@ -192,6 +191,8 @@ void main(void)
             SysCnt_1msOld = SysCnt_1ms;
             CAN_App_MainLoop();
             IO_Scan();
+            FunStatusUpdate();
+            npr_1ms_protection();
             FunResetAct();
 ///////////////////////////////////////////////////////////////////////////////////////////
             //Ctrl Logic
