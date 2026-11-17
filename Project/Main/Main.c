@@ -328,9 +328,9 @@ void RemCommVarRemap(void)
 	RemInputSum.UbcOut2 = UbcOut2_rmsf *10;
 	RemInputSum.UcaOut2 = UcaOut2_rmsf *10;
 	RemInputSum.Vol_Freq2= FpgaMotorFreq2 *10;
-	RemInputSum.IaOut2 = IaOut_rmsf *10;
-	RemInputSum.IbOut2 = IbOut_rmsf *10;
-	RemInputSum.IcOut2 = IcOut_rmsf *10;
+	RemInputSum.IaOut2 = IaOvh_rmsf *10;
+	RemInputSum.IbOut2 = IbOvh_rmsf *10;
+	RemInputSum.IcOut2 = IcOvh_rmsf *10;
 	RemInputSum.P_Sys2 = (s16)(P_Sys2 *10);
 	RemInputSum.Q_Sys2 = (s16)(Q_Sys2 *10);
 	RemInputSum.S_Sys2 = (s16)(S_Sys2 *10);
@@ -1011,9 +1011,7 @@ void npr_1s_protection(void)
     // 可控硅开通故障
 	if (MainStusWord.DataBit.Running)
     {
-        if (((IaPar_rmsf < FltThr_UnderCurr_Silicon) ||
-             (IbPar_rmsf < FltThr_UnderCurr_Silicon) ||
-             (IcPar_rmsf < FltThr_UnderCurr_Silicon)) &&
+        if ((Iphase_min < FltThr_UnderCurr_Silicon) &&
             (IabcSum_rmsf < FltThr_OverCurr_Silicon)
            )
         {
@@ -1058,9 +1056,7 @@ void npr_1s_protection(void)
        )
 
     {
-        if (((IaPar_rmsf > FltThr_OverCurr_Silicon) ||
-             (IbPar_rmsf > FltThr_OverCurr_Silicon) ||
-             (IcPar_rmsf > FltThr_OverCurr_Silicon)) &&
+        if ((Iphase_max > FltThr_OverCurr_Silicon) &&
             (IabcSum_rmsf < FltThr_OverCurr_Silicon)
            )
         {
@@ -1172,21 +1168,68 @@ void npr_silicon_shutdown_protection(void)
     if (FltFlg_Start_Silicon)
     {
         FltCnt_Start_Silicon ++;
-        if (FltCnt_Start_Silicon < 500)
+        if (FltCnt_Start_Silicon <= 100)
         {
+            float Ia_rms_tmp,Ib_rms_tmp,Ic_rms_tmp;
             float IaPar_rms_tmp,IbPar_rms_tmp,IcPar_rms_tmp;
+            float IaOvh_rms_tmp,IbOvh_rms_tmp,IcOvh_rms_tmp;
+            bool work1 = MainSta2Word.DataBit.WorkLpQS1 && (!MainSta2Word.DataBit.CheckLpQS1);
+            bool work2 = SwitchWord5.DataBit.EX2_DI_A3QS4 && (!SwitchWord5.DataBit.EX2_DI_A3K19);
+
             IaPar_rms_tmp = fabsf((float)IaPar_rms * 0.000966);
-            IbPar_rms_tmp = fabsf((float)IbPar_rms * 0.000955);
-            IcPar_rms_tmp = fabsf((float)IcPar_rms * 0.000966);
-            if ((IaPar_rms_tmp > FltThr_OverCurr_Silicon) ||
-                (IbPar_rms_tmp > FltThr_OverCurr_Silicon) ||
-                (IcPar_rms_tmp > FltThr_OverCurr_Silicon))
+            IbPar_rms_tmp = fabsf((float)IbPar_rms * 0.000966);
+            IcPar_rms_tmp = fabsf((float)IcPar_rms * 0.000955);
+
+            IaOvh_rms_tmp = fabsf((float)IaOvh_rms * 0.000966);
+            IbOvh_rms_tmp = fabsf((float)IbOvh_rms * 0.000966);
+            IcOvh_rms_tmp = fabsf((float)IcOvh_rms * 0.000955);
+            if (work1 && work2)
+            {
+                bool bWorkFlag = ((IaPar_rms_tmp+IbPar_rms_tmp+IcPar_rms_tmp) > (IaOvh_rms_tmp+IbOvh_rms_tmp+IcOvh_rms_tmp)) ? 1 : 0;
+                if (bWorkFlag)
+                {
+                    Ia_rms_tmp = IaPar_rms_tmp;
+                    Ib_rms_tmp = IbPar_rms_tmp;
+                    Ic_rms_tmp = IcPar_rms_tmp;
+                }
+                else
+                {
+                    Ia_rms_tmp = IaOvh_rms_tmp;
+                    Ib_rms_tmp = IbOvh_rms_tmp;
+                    Ic_rms_tmp = IcOvh_rms_tmp;
+                }
+            }
+            else if (work1)
+            {
+                Ia_rms_tmp = IaPar_rms_tmp;
+                Ib_rms_tmp = IbPar_rms_tmp;
+                Ic_rms_tmp = IcPar_rms_tmp;
+            }
+            else if (work2)
+            {
+                Ia_rms_tmp = IaOvh_rms_tmp;
+                Ib_rms_tmp = IbOvh_rms_tmp;
+                Ic_rms_tmp = IcOvh_rms_tmp;
+            }
+            else
+            {
+                Ia_rms_tmp = 0;
+                Ib_rms_tmp = 0;
+                Ic_rms_tmp = 0;
+            }
+            if (((Ia_rms_tmp > FltThr_OverCurr_Silicon) ||
+                 (Ib_rms_tmp > FltThr_OverCurr_Silicon) ||
+                 (Ic_rms_tmp > FltThr_OverCurr_Silicon)) &&
+                (IabcSum_rmsf < FltThr_OverCurr_Silicon)
+               )
             {
                 if(FltCnt_OverCurr_Silicon > 40)
                 {
-                    FltCnt_OverCurr_Silicon = 40;
                     NPR_FaultCode = 28;
                     FaultWord_Map(28);
+                    FltCnt_Start_Silicon = 0;
+                    FltFlg_Start_Silicon = 0;
+                    FltCnt_OverCurr_Silicon = 0;
                 }
                 else
                 {
@@ -1202,6 +1245,7 @@ void npr_silicon_shutdown_protection(void)
         {
             FltCnt_Start_Silicon = 0;
             FltFlg_Start_Silicon = 0;
+            FltCnt_OverCurr_Silicon = 0;
         }
     }
 }
@@ -1344,9 +1388,7 @@ void npr_1ms_protection(void)
 
    if ((((MainSta2WordCtrl.DataBit.SingQF1 == 1) && (MainSta2Word.DataBit.SingQF1 == 0)) ||
         ((MainSta2WordCtrl.DataBit.SingQR1 == 1) && (MainSta2Word.DataBit.SingQR1 == 0))) &&
-       ((IaPar_rmsf < FltThr_UnderCurr_Silicon) ||
-        (IbPar_rmsf < FltThr_UnderCurr_Silicon) ||
-        (IcPar_rmsf < FltThr_UnderCurr_Silicon)) &&
+       (Iphase_min < FltThr_UnderCurr_Silicon) &&
        (IabcSum_rmsf < FltThr_OverCurr_Silicon)
       )
    {
@@ -1368,9 +1410,7 @@ void npr_1ms_protection(void)
 
    if ((((MainSta2WordCtrl.DataBit.SingQF1 == 0) && (MainSta2Word.DataBit.SingQF1 == 1)) ||
         ((MainSta2WordCtrl.DataBit.SingQR1 == 0) && (MainSta2Word.DataBit.SingQR1 == 1))) &&
-       ((IaPar_rmsf > FltThr_OverCurr_Silicon) ||
-        (IbPar_rmsf > FltThr_OverCurr_Silicon) ||
-        (IcPar_rmsf > FltThr_OverCurr_Silicon)) &&
+       (Iphase_max > FltThr_OverCurr_Silicon) &&
        (IabcSum_rmsf < FltThr_OverCurr_Silicon)
       )
    {
@@ -1392,9 +1432,7 @@ void npr_1ms_protection(void)
 
    if ((((MainSta2WordCtrl.DataBit.ParaQF2 == 1) && (MainSta2Word.DataBit.ParaQF2 == 0)) ||
         ((MainSta2WordCtrl.DataBit.ParaQR2 == 1) && (MainSta2Word.DataBit.ParaQR2 == 0))) &&
-       ((IaPar_rmsf < FltThr_UnderCurr_Silicon) ||
-        (IbPar_rmsf < FltThr_UnderCurr_Silicon) ||
-        (IcPar_rmsf < FltThr_UnderCurr_Silicon)) &&
+       (Iphase_min < FltThr_UnderCurr_Silicon) &&
        (IabcSum_rmsf < FltThr_OverCurr_Silicon)
       )
    {
@@ -1416,9 +1454,7 @@ void npr_1ms_protection(void)
 
    if ((((MainSta2WordCtrl.DataBit.ParaQF2 == 0) && (MainSta2Word.DataBit.ParaQF2 == 1)) ||
         ((MainSta2WordCtrl.DataBit.ParaQR2 == 0) && (MainSta2Word.DataBit.ParaQR2 == 1))) &&
-       ((IaPar_rmsf > FltThr_OverCurr_Silicon) ||
-        (IbPar_rmsf > FltThr_OverCurr_Silicon) ||
-        (IcPar_rmsf > FltThr_OverCurr_Silicon)) &&
+       (Iphase_max > FltThr_OverCurr_Silicon) &&
        (IabcSum_rmsf < FltThr_OverCurr_Silicon)
       )
    {
@@ -1595,7 +1631,7 @@ void GetVoltCurr(void)
     UbcSl_rmsf = UbcSl_rmsf * 0.9999 + fabsf((float)UbcSl_rms * 0.0000000955);
     UcaSl_rmsf = UcaSl_rmsf * 0.9999 + fabsf((float)UcaSl_rms * 0.0000000955);
 
-    UabPar_rmsf = UabPar_rmsf * 0.9999 + fabsf((float)UabPar_rms * 0.0000000955);
+    UabPar_rmsf = UabPar_rmsf * 0.9999 + fabsf((float)UabPar_rms * 0.0000000966);
     UbcPar_rmsf = UbcPar_rmsf * 0.9999 + fabsf((float)UbcPar_rms * 0.0000000955);
     UcaPar_rmsf = UcaPar_rmsf * 0.9999 + fabsf((float)UcaPar_rms * 0.0000000955);
 
@@ -1618,13 +1654,13 @@ void GetVoltCurr(void)
     UbcOut_rmsf = UbcOut_rmsf * 0.99995 + fabsf((float)UbcOut_rms * 0.0000000483);//0.0000000966
     UcaOut_rmsf = UcaOut_rmsf * 0.99995 + fabsf((float)UcaOut_rms * 0.0000000483);//0.0000000966
 
-    UaOut2_rmsf = UaOut2_rmsf * 0.9999 + fabsf((float)UaOut2_rms * 0.0000000937);
+    UaOut2_rmsf = UaOut2_rmsf * 0.9999 + fabsf((float)UaOut2_rms * 0.0000000944);
     UbOut2_rmsf = UbOut2_rmsf * 0.9999 + fabsf((float)UbOut2_rms * 0.0000000955);
     UcOut2_rmsf = UcOut2_rmsf * 0.9999 + fabsf((float)UcOut2_rms * 0.0000000937);
 
-    UabOut2_rmsf = UabOut2_rmsf * 0.9999 + fabsf((float)UabOut2_rms * 0.00000004685);//0.0000000937
-    UbcOut2_rmsf = UbcOut2_rmsf * 0.9999 + fabsf((float)UbcOut2_rms * 0.00000004775);//0.0000000955
-    UcaOut2_rmsf = UcaOut2_rmsf * 0.9999 + fabsf((float)UcaOut2_rms * 0.00000004685);//0.0000000937
+    UabOut2_rmsf = UabOut2_rmsf * 0.99995 + fabsf((float)UabOut2_rms * 0.0000000472);//0.0000000944
+    UbcOut2_rmsf = UbcOut2_rmsf * 0.99995 + fabsf((float)UbcOut2_rms * 0.00000004775);//0.0000000955
+    UcaOut2_rmsf = UcaOut2_rmsf * 0.99995 + fabsf((float)UcaOut2_rms * 0.00000004685);//0.0000000937
 
     P_Work = P_Work*0.9999 + (float)P_sum * 8.3333334e-10f; // x/12/10000/10000
     Q_Work = Q_Work*0.9999 + (float)Q_sum * 4.8112522e-10f; // x/12/10000/1.732/10000
@@ -1857,9 +1893,9 @@ void CalImbalance(void)
     Iphase_max1 = MAX(MAX(IaPar_rmsf, IbPar_rmsf), IcPar_rmsf);
 
     // 2号回路
-    Iphase_avg2 = (IaOut_rmsf + IbOut_rmsf + IcOut_rmsf) * 0.33f;
-    Iphase_min2 = MIN(MIN(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
-    Iphase_max2 = MAX(MAX(IaOut_rmsf, IbOut_rmsf), IcOut_rmsf);
+    Iphase_avg2 = (IaOvh_rmsf + IbOvh_rmsf + IcOvh_rmsf) * 0.33f;
+    Iphase_min2 = MIN(MIN(IaOvh_rmsf, IbOvh_rmsf), IcOvh_rmsf);
+    Iphase_max2 = MAX(MAX(IaOvh_rmsf, IbOvh_rmsf), IcOvh_rmsf);
 
     if (work1 && work2)
     {

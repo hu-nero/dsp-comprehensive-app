@@ -33,7 +33,6 @@ float UaOut_rmsf=0, UbOut_rmsf=0, UcOut_rmsf=0;
 float UabOut_rmsf=0, UbcOut_rmsf=0, UcaOut_rmsf=0;
 float UaOut2_rmsf=0, UbOut2_rmsf=0, UcOut2_rmsf=0;
 float UabOut2_rmsf=0, UbcOut2_rmsf=0, UcaOut2_rmsf=0;
-float IaOut_rmsf=0, IbOut_rmsf=0, IcOut_rmsf=0;
 
 long UabSl_rms=0, UbcSl_rms=0, UcaSl_rms=0;
 long UabPar_rms=0, UbcPar_rms=0, UcaPar_rms=0;

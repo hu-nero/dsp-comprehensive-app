@@ -58,7 +58,6 @@ extern float UaOut_rmsf, UbOut_rmsf, UcOut_rmsf;
 extern float UabOut_rmsf, UbcOut_rmsf, UcaOut_rmsf;
 extern float UaOut2_rmsf, UbOut2_rmsf, UcOut2_rmsf;
 extern float UabOut2_rmsf, UbcOut2_rmsf, UcaOut2_rmsf;
-extern float IaOut_rmsf, IbOut_rmsf, IcOut_rmsf;
 
 extern long UabSl_rms, UbcSl_rms, UcaSl_rms;
 extern long UabPar_rms, UbcPar_rms, UcaPar_rms;
