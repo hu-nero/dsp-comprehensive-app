@@ -81,6 +81,6 @@ Uint16  FPGA_Ver[STRING_NUM] =
 	('0'<<0 | '1'<<8),
 };
 
-// 1108
-Uint16  HMI_Ver = 1108;
+// 1109
+Uint16  HMI_Ver = 1109;
 
