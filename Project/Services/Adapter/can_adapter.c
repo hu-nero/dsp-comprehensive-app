@@ -529,7 +529,7 @@ CAN_Adapter_SendStatus_Callback(TeCanPort Port, FuncCode_t Func, uint16_t SrcAdd
 
         data[0] = value & 0xFF;
         data[1] = (value >> 8) & 0xFF;
-        CAN_Agent_SendStatus(Port, DEV_ADDRESS_BROADCAST, data);
+        CAN_Agent_SendStatus(Port, DEV_ADDRESS_SYNC, data);
     }
 }
 
