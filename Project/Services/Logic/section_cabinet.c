@@ -20,6 +20,7 @@ static uint32_t g_cabinet_grid_count;
 static uint32_t g_cabinet_auto_second_reboot_count;
 static uint16_t g_cabinet_grid;
 static bool allow_convert_single; //故障自重启中第二次重启标志
+static bool allow_sync_signal_lost_recovery; //同步柜信号丢失重启标志
 static uint16_t g_cabinet_fault_count; //故障计数
 static uint16_t g_cabinet_fault_code;
 static uint32_t g_cabinet_fault_code_count;
@@ -88,6 +89,7 @@ static void Cabinet_ProcessFaultReset(CabinetContext_t* Context);
 static void Cabinet_ProcessAutoParallel(CabinetContext_t* Context);
 static ExecuteResult_t Cabinet_OneclickDisconnect(CabinetContext_t* Context);
 static void Cabinet_SendParallelRequest(CabinetContext_t* Context);
+static void Cabinet_SyncSignalLostRecoveryProcess(CabinetContext_t* Context);
 
 uint16_t
 Cabinet_SetExternalAddr(uint16_t Addr)
@@ -208,6 +210,8 @@ Cabinet_Init(CabinetContext_t* Context,
     g_cabinet_fault_code = 0;
     // 故障计数 计时
     g_cabinet_fault_code_count = 0;
+    // 初始化同步柜信号丢失重启标志
+    allow_sync_signal_lost_recovery = true;
     return true;
 }
 
@@ -237,6 +241,8 @@ Cabinet_Process(CabinetContext_t* Context)
     Cabinet_CheckLpDegauss2Procedure(Context);
     // 刀闸状态检查处理
     Cabinet_ExecuteKnifeSwitchProcedure(Context);
+    // 同步柜信号丢失故障重启检测
+    Cabinet_SyncSignalLostRecoveryProcess(Context);
     // 读取面板、柜体开关状态
     Cabinet_ReadAllSwitchStatus(Context);
     // 检查开关反馈状态
@@ -357,6 +363,8 @@ Cabinet_SetCabinetReset(CabinetContext_t* Context)
     // 485的一键解列标志
     g_cabinet_grid = 0;
     g_cabinet_grid_count = 0;
+    // 恢复同步柜信号丢失重启标志
+    allow_sync_signal_lost_recovery = true;
     // 清空同步柜请求状态
     tmp_sync_state = CAN_Adapter_GetCommSectionToSync();
     tmp_sync_state.section_status.bit.grid_connection_request = 0;
@@ -371,6 +379,10 @@ Cabinet_SetCabinetReset(CabinetContext_t* Context)
     Context->check_degauss_2_flag = false;          // 2号检修消磁标志
     Context->switch_control(DO_ID_A3QR3, SWITCH_OFF);
     Context->switch_control(DO_ID_A3QR8, SWITCH_OFF);
+    // 设置区段柜状态
+    Context->state = CABINET_STATE_STANDBY;
+    Context->target_state = CABINET_STATE_INVALID;
+    // 设置就地/远控消磁状态
     Context->demagnetize_state = DEMAGNETIZE_IDLE;
     Context->demagnetize_counter = 0;
     Context->demagnetize_start_time = 0;
@@ -570,6 +582,8 @@ Cabinet_UpdateCabinetState(CabinetContext_t* Context)
             // 485的一键解列标志
             g_cabinet_grid = 0;
             g_cabinet_grid_count = 0;
+            // 恢复同步柜信号丢失重启标志
+            allow_sync_signal_lost_recovery = true;
             // 清空远控IO状态
             (void)Context->switch_feed(DI_ID_REM_SINGLE_START);
             (void)Context->switch_feed(DI_ID_REM_SINGLE_END);
@@ -4537,6 +4551,59 @@ Cabinet_SendParallelRequest(CabinetContext_t* Context)
     (void)Context;
 }
 
+static void
+Cabinet_SyncSignalLostRecoveryProcess(CabinetContext_t* Context)
+{
+    static long syncSignalLostCount = 0;
+
+    if ((NPR_FaultCode == 33) && (Context->switch_list.manual_switch == SWITCH_ON))
+    {
+        if (allow_sync_signal_lost_recovery)
+        {
+            // 运行状态超过200s后，清空错误计数标志
+            if (syncSignalLostCount > (Auto_Restarttime_Self*1000) )
+            {
+                syncSignalLostCount = 0;
+                allow_sync_signal_lost_recovery = false;
+            }
+            else
+            {
+                syncSignalLostCount ++;
+                Context->power_status = CAN_Adapter_GetPowerStatus();
+                if (Context->power_status.run_state == POWER_SINGLE_RUNNING)
+                {
+                    syncSignalLostCount = 0;
+                    NPR_FaultCode = 0;
+                    MainSta2Word.DataBit.SingQF1 = 0;
+                    MainSta2Word.DataBit.SingQR1 = 0;
+                    MainSta2Word.DataBit.ParaQF2 = 0;
+                    MainSta2Word.DataBit.ParaQR2 = 0;
+                    FaultWord_Clear(1); //清空NPR_FaultCode=33
+                    // 清除急停和故障标志，使能状态转换流程
+                    Context->fault_recovery_ctx.state_before_fault = CABINET_STATE_INVALID;
+                    Context->fault_recovery_ctx.u16npr_old_code = 0;
+                    Context->fault_recovery_ctx.last_fault_code = 0;
+                    Context->fault_recovery_ctx.last_fault_timestamp = 0;
+                    Context->fault_recovery_ctx.fault_status = true;
+
+                    Context->fault_recovery_state = AUTO_RECOVERY_PWR_RESTART_JUDGMENT_PROCESS;
+                    allow_convert_single = false;
+                    Context->fault_timer_start = hal_timer_get_timestamp();
+                    Context->fault_timer_duration = Auto_Restarttime_Self * 1000;
+                }
+            }
+        }
+        else
+        {
+            syncSignalLostCount = 0;
+        }
+    }
+    else
+    {
+        syncSignalLostCount = 0;
+    }
+}
+
 static ExecuteResult_t
 Cabinet_ConnectSingleCircuit(CabinetContext_t* Context)
 {
@@ -5082,12 +5149,15 @@ Cabinet_ProcessFaultReset(CabinetContext_t* Context)
                     Context->switch_list.bus1_switch = SWITCH_OFF;
                     // 设置区段柜状态
                     Context->state = CABINET_STATE_SINGLE;
+                    Context->target_state = CABINET_STATE_INVALID;
                     // 故障恢复流程
                     Context->fault_recovery_state = AUTO_RECOVERY_IDLE;
                     // 取消逻辑告警
                     AlarmWord1.DataBit.Bit13 = 0;
                     AlarmWord1.DataBit.Bit14 = 0;
                     AlarmWord2.DataBit.Bit10 = 0;
+                    // 恢复同步柜信号丢失重启标志
+                    allow_sync_signal_lost_recovery = true;
                 }
                 else if (res == RESULT_FAILED)
                 {
@@ -5114,6 +5184,7 @@ Cabinet_ProcessFaultReset(CabinetContext_t* Context)
                     Context->switch_list.bus1_switch = SWITCH_ON;
                     // 设置区段柜状态
                     Context->state = CABINET_STATE_PARALLEL;
+                    Context->target_state = CABINET_STATE_INVALID;
                     // 故障恢复流程
                     Context->fault_recovery_state = AUTO_RECOVERY_IDLE;
                     // 取消逻辑告警
@@ -5181,10 +5252,15 @@ Cabinet_ProcessAutoParallel(CabinetContext_t* Context)
     if (count < 60000)
     {
         status = Cabinet_GetComSyncToSectionStatus();
+        AdapterStatus_t sync_status = CAN_Adapter_GetAdapterStatus();
         CommSyncToSection_t grid_status = CAN_Adapter_GetCommSyncToSectionStatus();
         if ((Context->state == CABINET_STATE_SINGLE) &&
-                ((status>>9)&1 == 1) &&
-                (grid_status.sync_status.bit.off_grid_all == 0))
+            (Context->switch_list.A3QF1_switch == SWITCH_ON) &&
+            (Context->switch_list.A3QR1_switch == SWITCH_ON) &&
+            ((status>>9)&1 == 1) &&
+            (grid_status.sync_status.bit.off_grid_all == 0) &&
+            (sync_status.sync_online_status)
+           )
         {
             singleToParaCount = 0;
             // 闭合并机回路
